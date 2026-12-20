@@ -1,0 +1,35 @@
+# lazygit config (stowed from ~/dotfiles/lazygit).
+# On macOS lazygit reads ~/Library/Application Support/lazygit unless
+# XDG_CONFIG_HOME is set; ~/.zshrc points LG_CONFIG_FILE here instead.
+
+customCommands:
+  # X: GitHub + Overleaf. Works in any repo that has a remote whose URL
+  # contains overleaf.com; the logic is in overleaf.sh next to this file.
+  - key: X
+    description: GitHub ⇄ Overleaf
+    commandMenu:
+      - key: s
+        description: Sync both (fetch, merge Overleaf + GitHub, push to both)
+        command: ~/.config/lazygit/overleaf.sh sync
+        loadingText: Syncing with GitHub and Overleaf...
+        output: log
+      - key: p
+        description: Pull from Overleaf (merge)
+        command: ~/.config/lazygit/overleaf.sh pull
+        loadingText: Pulling from Overleaf...
+        output: log
+      - key: P
+        description: Push to Overleaf
+        command: ~/.config/lazygit/overleaf.sh push
+        loadingText: Pushing to Overleaf...
+        output: log
+      - key: b
+        description: Push to both
+        command: ~/.config/lazygit/overleaf.sh push-both
+        loadingText: Pushing to GitHub and Overleaf...
+        output: log
+      - key: '?'
+        description: Status (commits to push/pull on each remote)
+        command: ~/.config/lazygit/overleaf.sh status
+        loadingText: Fetching...
+        output: popup

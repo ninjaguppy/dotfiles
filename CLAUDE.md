@@ -42,6 +42,7 @@ All on Tailscale; `honeycrisp`'s `~/.ssh/config` defines `milkbook`, `crunchy-pe
 | `wezterm` | `~/.config/wezterm` | honeycrisp (Macs) | copy; to stow. Current terminal; kitty/Ghostty is an undecided switch |
 | `sioyek` | `~/.config/sioyek/keys_user.config` (same path on macOS and Linux) | honeycrisp, crunchy-pear | to stow; Colemak keys |
 | `karabiner` | `~/.config/karabiner` | honeycrisp | copy; to stow |
+| `lazygit` | `~/.config/lazygit` | honeycrisp, crunchy-pear | stowed on honeycrisp. `X` menu syncs GitHub + Overleaf remotes via `overleaf.sh` (finds the remote whose URL has overleaf.com; merges, never rebases). macOS needs `LG_CONFIG_FILE` (set in `.zshrc`) or lazygit reads `~/Library/Application Support/lazygit` |
 | `zsh` | `~/.zshrc` (shared; `if [[ $OSTYPE == darwin* ]]` for OS differences; sources `~/.zshrc.local` if present) | honeycrisp, crunchy-pear | to create. Must put `~/.local/bin` on PATH (Claude Code lives there on crunchy-pear) |
 | `hypr` | `~/.config/hypr` | crunchy-pear | **not stowed yet** (`~/.config/hypr` is still a plain directory) |
 | `tmux` | `~/.tmux.conf` | crunchy-pear only (**no tmux on honeycrisp**: nested tmux) | file drafted in `tmux/.tmux.conf`; not on crunchy-pear yet |

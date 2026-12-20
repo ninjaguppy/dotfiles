@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Refuse commits that add anything looking like a secret or an IP address:
+# this repo is public. Enabled by install.sh (git config core.hooksPath hooks).
+# Bypass for a known false positive: git commit --no-verify
+set -euo pipefail
+
+hits=$(git diff --cached -U0 --no-color --no-ext-diff |
+  grep -E '^\+[^+]' |
+  grep -E -i \
+    -e '-----BEGIN [A-Z ]*PRIVATE KEY' \
+    -e '(HA_TOKEN|ZOTERO_KEY|ZOTERO_UID)[[:space:]]*=' \
+    -e '(api[_-]?key|secret|token|password)[[:space:]]*[=:][[:space:]]*["'\'']?[A-Za-z0-9_/+=-]{12,}' \
+    -e '(sk-|ghp_|gho_|github_pat_|xox[bp]-)[A-Za-z0-9_-]{16,}' \
+    -e '\b([0-9]{1,3}\.){3}[0-9]{1,3}\b' |
+  grep -v -E '\b(0\.0\.0\.0|127\.0\.0\.1)\b' || true)
+
+if [ -n "$hits" ]; then
+  printf '%s\n' "$hits" >&2
+  echo "pre-commit: the lines above look like secrets or IP addresses (the repo is public)." >&2
+  echo "Move them to ~/.zshrc.local or the Keychain, or use --no-verify if this is a false positive." >&2
+  exit 1
+fi

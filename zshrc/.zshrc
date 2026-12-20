@@ -15,6 +15,10 @@ export PATH=$PATH:/Applications/Alacritty.app/Contents/MacOS/alacritty
 
 EDITOR='nvim'
 
+# lazygit on macOS defaults to ~/Library/Application Support/lazygit;
+# use the stowed ~/.config/lazygit (as on Linux) instead.
+[[ $OSTYPE == darwin* ]] && export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
+
 function brew() {
   command brew "$@"
 
