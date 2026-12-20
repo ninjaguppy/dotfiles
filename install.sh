@@ -50,7 +50,7 @@ host_name() {
 host_packages() {
   case "$1" in
     honeycrisp)
-      echo aerospace karabiner lazygit less sioyek tridactyl wezterm zshrc
+      echo aerospace ghostty karabiner lazygit less sioyek tridactyl wezterm zshrc
       # Legacy, still stowed; drop once decided: alacritty sketchybar skhd
       echo alacritty sketchybar skhd
       ;;

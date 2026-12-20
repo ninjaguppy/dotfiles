@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Open a file in Neovim in its own Ghostty window and block until Neovim
+# quits. Tridactyl's editorcmd needs the blocking: it reads the file back
+# when this command exits.
+#
+# Usage: ghostty-edit FILE [LINE]
+# Window title / class: tridactyl_editor (AeroSpace and Hyprland float it).
+set -euo pipefail
+
+file=$1
+line=${2:+"+$2"}
+
+# Firefox (and so Tridactyl) runs this with a bare PATH, and Ghostty passes
+# that on. A login zsh reads ~/.zprofile (Homebrew's shellenv on macOS) and
+# ~/.zshenv (~/.local/bin), so nvim is found on both OSes.
+run_nvim=(zsh -lc 'exec nvim "$@"' zsh ${line:+"$line"} "$file")
+
+if [[ $OSTYPE == darwin* ]]; then
+  # The ghostty CLI can't open windows on macOS. Start a separate app
+  # instance (-n) that quits when its only window closes, and wait for it (-W).
+  exec open -n -W -a Ghostty --args \
+    --quit-after-last-window-closed=true \
+    --title=tridactyl_editor \
+    -e "${run_nvim[@]}"
+else
+  # A separate process (not the shared GTK instance) stays in the foreground.
+  exec ghostty --gtk-single-instance=false \
+    --class=tridactyl_editor --title=tridactyl_editor \
+    -e "${run_nvim[@]}"
+fi

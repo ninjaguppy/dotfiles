@@ -29,7 +29,7 @@ All on Tailscale; `honeycrisp`'s `~/.ssh/config` defines `milkbook`, `crunchy-pe
 - `install.sh` stows a host's packages (the `hostname -s` → package map is `host_packages()` in it). Anything already at a target that isn't the repo's symlink is moved to `~/.dotfiles-backup/<timestamp>/` first. Flags: `-n` dry run, `-l` list the host's packages, `-p` also install system packages from `packages/`, or name packages to do only those.
 - `install.sh -u` goes the other way (there is no separate backup/update script; stowed edits are already in the repo): refreshes `packages/` for the host and warns about packages that are no longer fully stowed. Commit with git or lazygit afterwards.
 - `hooks/pre-commit` refuses commits that add anything looking like a secret or IP address; `install.sh` enables it with `git config core.hooksPath hooks` (per clone, so run `install.sh` once on each machine). `--no-verify` bypasses it for a false positive.
-- Stowed on honeycrisp: aerospace, karabiner, lazygit, less, sioyek, tridactyl, wezterm, zshrc, and legacy alacritty, sketchybar, skhd. Stowed on crunchy-pear: lazygit, less, sioyek, tridactyl, wezterm, zshrc.
+- Stowed on honeycrisp: aerospace, ghostty, karabiner, lazygit, less, sioyek, tridactyl, wezterm, zshrc, and legacy alacritty, sketchybar, skhd. Stowed on crunchy-pear: lazygit, less, sioyek, tridactyl, wezterm, zshrc.
 - Not packages yet: `.doom.d`, `.vimrc`, `lucastex.sty` (not stowed: it is the master copy; documents load it as `\usepackage{/Users/lucaskerbs/dotfiles/lucastex}`. Merged on 2026-12-20 with the general parts of the `paperstyle.sty` files in `~/math/projects`; the Dropbox copy under `Automation/style` is an old frozen version that 95 old homework files still load), `iterm2` (a bare plist, wrong layout for stow), `yabai` (legacy, unstowed), `scratchpad/`.
 
 - Link: `stow -d ~/dotfiles -t ~ <pkg>`; unlink: `stow -d ~/dotfiles -t ~ -D <pkg>`; dry run: add `-n -v`.
@@ -43,7 +43,8 @@ All on Tailscale; `honeycrisp`'s `~/.ssh/config` defines `milkbook`, `crunchy-pe
 | Package | Target | Machines | Status |
 |---|---|---|---|
 | `aerospace` | `~/.config/aerospace` | honeycrisp | stowed. Holds the Hyper+B paper-popup binding |
-| `wezterm` | `~/.config/wezterm` | honeycrisp, crunchy-pear | stowed. Current terminal; kitty/Ghostty is an undecided switch |
+| `wezterm` | `~/.config/wezterm` | honeycrisp, crunchy-pear | stowed. Being replaced by Ghostty; keep until crunchy-pear has switched |
+| `ghostty` | `~/.config/ghostty` + `~/.local/bin/ghostty-edit` | honeycrisp (trial, from 2026-12-20); crunchy-pear not yet | stowed on honeycrisp. One config for both OSes (`macos-*`/`gtk-*` keys). `ghostty-edit` is Tridactyl's `editorcmd`: blocks until nvim quits (on macOS via `open -n -W`, since the ghostty CLI can't open windows there) and runs nvim through `zsh -l` because Firefox's PATH lacks Homebrew. Check with `ghostty +validate-config` |
 | `sioyek` | `~/.config/sioyek/keys_user.config` (same path on macOS and Linux) | honeycrisp, crunchy-pear | stowed on both. **Not installed on crunchy-pear right now:** the v2.0.0 AppImage was removed (it lacks `synctex_under_ruler`, the `s` jump to nvim); the plan is AUR `sioyek-git` via Shelly after a full `pacman -Syu` (steps in `~/code/omnifocus-lk-nvim/CLAUDE.md`, section 1). The Mac's sioyek is a source build of the development branch. Colemak keys. On macOS sioyek 2.0 also reads `~/Library/Application Support/sioyek/keys_user.config`; leave that empty |
 | `karabiner` | `~/.config/karabiner` | honeycrisp | stowed |
 | `lazygit` | `~/.config/lazygit` | honeycrisp, crunchy-pear | stowed on both. `X` menu syncs GitHub + Overleaf remotes via `overleaf.sh` (finds the remote whose URL has overleaf.com; merges, never rebases). macOS needs `LG_CONFIG_FILE` (set in `.zshrc`) or lazygit reads `~/Library/Application Support/lazygit` |
@@ -83,7 +84,7 @@ All on Tailscale; `honeycrisp`'s `~/.ssh/config` defines `milkbook`, `crunchy-pe
 
 ## 9. Open questions (ask the user)
 
-- kitty or Ghostty to replace WezTerm, and when?
+- Ghostty is on trial on honeycrisp (2026-12-20): keep it, and when to roll it out to crunchy-pear?
 - Which legacy folders (yabai, skhd, iterm2, alacritty, sketchybar, `.doom.d`) to drop rather than migrate?
 - Rename `honeycrisp`'s generic hostname `Mac` (`scutil --set LocalHostName` / `HostName`) so per-host logic is readable?
 

@@ -50,8 +50,10 @@
 #rcmd + rshift + ralt + rctrl + lctrl - n : yabai -m window --focus stack.next || yabai -m window --focus stack.first
 #rcmd + rshift + ralt + rctrl + lctrl - e : yabai -m window --focus stack.prev || yabai -m window --focus stack.last
 
-## Open Terminal
-hyper - return : wezterm
+## Open Terminal: a new Ghostty window (the ghostty CLI can't open windows on
+## macOS, and `open -na` would start a separate app instance each time).
+## If Ghostty isn't running, launching it opens its first window.
+hyper - return : osascript -e 'if application "Ghostty" is running then' -e 'tell application "Ghostty" to new window' -e 'end if' -e 'tell application "Ghostty" to activate'
 
 ## Emacs Everywhere (eventually)
    ##hyper - t : emacsclient --eval "(emacs-everywhere)"

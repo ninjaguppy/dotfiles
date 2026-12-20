@@ -76,6 +76,7 @@ unbind --mode=visual l
 set hintchars arstneiodhgmwfpluyzxcvbkjq
 
 " ---- External editor (Ctrl+I in a text box) ----------------------------------
-" --always-new-process keeps wezterm in the foreground until nvim quits, so
-" Tridactyl knows when to read the text back. The class lets Hyprland float it.
-set editorcmd wezterm start --always-new-process --class tridactyl_editor -- nvim %f
+" ghostty-edit (ghostty package) opens nvim in its own Ghostty window and
+" blocks until nvim quits, so Tridactyl knows when to read the text back. The
+" window's title/class is tridactyl_editor, so the window manager can float it.
+set editorcmd ~/.local/bin/ghostty-edit %f %l

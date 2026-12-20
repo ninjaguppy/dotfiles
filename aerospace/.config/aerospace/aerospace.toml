@@ -155,7 +155,7 @@ alt-shift-o = 'move-node-to-workspace O'
 alt-shift-t = 'move-node-to-workspace T'
 
 # Scratchpad keybindings
-cmd-ctrl-alt-shift-t = 'exec-and-forget ~/dotfiles/scratchpad/scratchMacOS.sh com.github.wez.wezterm WezTerm'
+cmd-ctrl-alt-shift-t = 'exec-and-forget ~/dotfiles/scratchpad/scratchMacOS.sh com.mitchellh.ghostty Ghostty'
 
 # Paper search popup (research.nvim): floating Neovim with :PaperSearch!
 cmd-ctrl-alt-shift-b = 'exec-and-forget ~/code/math-research-nvim/scripts/paper-popup'

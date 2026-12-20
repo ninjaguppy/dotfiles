@@ -1,0 +1,39 @@
+# Ghostty config, shared by honeycrisp (macOS) and crunchy-pear (Linux).
+# Ports wezterm/.config/wezterm/wezterm.lua. Keys starting with macos- only
+# apply on macOS and gtk- only on Linux, so one file serves both.
+# Check it with: ghostty +validate-config
+
+# ---- Font --------------------------------------------------------------------
+# Iosevka SS14 ships each width as its own family; "Extended" is what
+# WezTerm's stretch = 'Expanded' picked. That family has exactly regular, bold,
+# italic and bold italic, so Ghostty picks the styles itself. Missing glyphs
+# fall back to Ghostty's built-in JetBrains Mono + Nerd Font symbols.
+# Check with: ghostty +list-fonts --family="IosevkaSS 14 Nerd Font Extended"
+font-family = "IosevkaSS 14 Nerd Font Extended"
+font-size = 21
+
+# ---- Look --------------------------------------------------------------------
+theme = Rose Pine Moon
+background-opacity = 0.95
+
+# No titlebar, but still resizable (WezTerm's window_decorations = "RESIZE").
+macos-titlebar-style = hidden
+gtk-titlebar = false
+
+# Tabs at the bottom on Linux (macOS uses native tabs, which can't move).
+gtk-tabs-location = bottom
+
+# ---- Keyboard ----------------------------------------------------------------
+# Left Option is Alt for Neovim and the shell; right Option still types
+# special characters (WezTerm's macOS default).
+macos-option-as-alt = left
+
+# Cmd+Enter reaches Neovim as <D-CR> (CSI-u); research.nvim opens the top
+# search result with it. Ghostty's default for Cmd+Enter is fullscreen.
+keybind = super+enter=text:\x1b[13;9u
+
+# ---- Shell / SSH -------------------------------------------------------------
+# On ssh, copy Ghostty's terminfo (xterm-ghostty) to the remote host so tmux
+# and Neovim on crunchy-pear know the terminal, and fall back to
+# TERM=xterm-256color where that's impossible (e.g. ha).
+shell-integration-features = ssh-terminfo,ssh-env
