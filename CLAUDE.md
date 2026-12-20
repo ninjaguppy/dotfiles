@@ -16,7 +16,7 @@ Config files for the user's machines. Repo: `~/dotfiles`, **public** on GitHub (
 |---|---|---|---|---|
 | `honeycrisp` | `Mac` | macOS, Homebrew | zsh | yes |
 | `milkbook` | `MilkBook-Pro` | macOS, Homebrew | zsh | minimal, not set up yet |
-| `crunchy-pear` | `crunchy-pear` | CachyOS (Arch), Hyprland, NVIDIA; **pacman** (Shelly is the GUI on the same database; use pacman in docs and scripts) | zsh (switched from fish 2026-12-20; fish config still in `~/.config/fish`) | yes |
+| `crunchy-pear` | `crunchy-pear` | CachyOS (Arch), Hyprland, NVIDIA; **pacman** (Shelly is the GUI on the same database; use pacman in docs and scripts) | zsh (switched from fish 2026-12-20; fish config removed, backup in `~/.dotfiles-backup/20261220-040746`) | yes |
 | `ha` | n/a | Home Assistant OS, SSH as root | n/a | no |
 | phone | n/a | SSH client (Blink) | n/a | no |
 
@@ -48,7 +48,7 @@ All on Tailscale; `honeycrisp`'s `~/.ssh/config` defines `milkbook`, `crunchy-pe
 | `karabiner` | `~/.config/karabiner` | honeycrisp | stowed |
 | `lazygit` | `~/.config/lazygit` | honeycrisp, crunchy-pear | stowed on both. `X` menu syncs GitHub + Overleaf remotes via `overleaf.sh` (finds the remote whose URL has overleaf.com; merges, never rebases). macOS needs `LG_CONFIG_FILE` (set in `.zshrc`) or lazygit reads `~/Library/Application Support/lazygit` |
 | `tridactyl` | `~/.config/tridactyl` | honeycrisp, crunchy-pear | stowed |
-| `zshrc` | `~/.zshrc` + `~/.zshenv` (shared; `if [[ $OSTYPE == darwin* ]]` for OS differences; sources `~/.zshrc.local` if present) | honeycrisp, crunchy-pear | stowed on both; one file, OS blocks for macOS/Linux, plugins from Homebrew or pacman paths. `~/.local/bin` first on PATH (Claude Code, sioyek on crunchy-pear). `.zshenv` (read by every zsh, including `ssh host cmd`) also puts `~/.local/bin` on PATH. `~/.p10k.zsh` stays per machine, untracked. Login shell is zsh on both |
+| `zshrc` | `~/.zshrc` + `~/.zshenv` (shared; `if [[ $OSTYPE == darwin* ]]` for OS differences; sources `~/.zshrc.local` if present) | honeycrisp, crunchy-pear | stowed on both; one file, OS blocks for macOS/Linux, plugins from Homebrew or pacman paths. `~/.local/bin` first on PATH (Claude Code, sioyek on crunchy-pear). `.zshenv` (read by every zsh, including `ssh host cmd`) also puts `~/.local/bin` on PATH. `~/.p10k.zsh` stays per machine, untracked. Login shell is zsh on both. Shared SSH connections (`ControlMaster`/`ControlPersist` in `~/.ssh/config`) keep the shell they were opened with: after a `chsh`, run `ssh -O stop <host>` |
 | `hypr` | `~/.config/hypr` | crunchy-pear | **not stowed yet** (`~/.config/hypr` is still a plain directory) |
 | `tmux` | `~/.tmux.conf` | crunchy-pear only (**no tmux on honeycrisp**: nested tmux) | file drafted in `tmux/.tmux.conf`; not on crunchy-pear yet |
 | `systemd-user` | `~/.config/systemd/user/tmux.service` | crunchy-pear | planned: starts tmux session `main` at boot (needs `loginctl enable-linger`, currently off); stops Minecraft cleanly on shutdown |
@@ -82,7 +82,6 @@ All on Tailscale; `honeycrisp`'s `~/.ssh/config` defines `milkbook`, `crunchy-pe
 
 ## 9. Open questions (ask the user)
 
-- Keep or drop the fish config after the zsh switch?
 - kitty or Ghostty to replace WezTerm, and when?
 - Which legacy folders (yabai, skhd, iterm2, alacritty, sketchybar, `.doom.d`) to drop rather than migrate?
 - Rename `honeycrisp`'s generic hostname `Mac` (`scutil --set LocalHostName` / `HostName`) so per-host logic is readable?
