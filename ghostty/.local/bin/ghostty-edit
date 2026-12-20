@@ -4,7 +4,8 @@
 # when this command exits.
 #
 # Usage: ghostty-edit FILE [LINE]
-# Window title / class: tridactyl_editor (AeroSpace and Hyprland float it).
+# Window title: tridactyl_editor. Linux class: tridactyl.editor (Hyprland
+# floats it); Ghostty needs a dot in the class or it falls back to its own.
 set -euo pipefail
 
 file=$1
@@ -25,6 +26,6 @@ if [[ $OSTYPE == darwin* ]]; then
 else
   # A separate process (not the shared GTK instance) stays in the foreground.
   exec ghostty --gtk-single-instance=false \
-    --class=tridactyl_editor --title=tridactyl_editor \
+    --class=tridactyl.editor --title=tridactyl_editor \
     -e "${run_nvim[@]}"
 fi

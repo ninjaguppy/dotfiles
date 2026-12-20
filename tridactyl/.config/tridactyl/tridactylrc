@@ -78,5 +78,6 @@ set hintchars arstneiodhgmwfpluyzxcvbkjq
 " ---- External editor (Ctrl+I in a text box) ----------------------------------
 " ghostty-edit (ghostty package) opens nvim in its own Ghostty window and
 " blocks until nvim quits, so Tridactyl knows when to read the text back. The
-" window's title/class is tridactyl_editor, so the window manager can float it.
+" window's title is tridactyl_editor and its Linux class tridactyl.editor, so
+" the window manager can float it.
 set editorcmd ~/.local/bin/ghostty-edit %f %l

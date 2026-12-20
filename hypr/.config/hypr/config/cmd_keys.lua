@@ -3,15 +3,16 @@
 -- Each SUPER shortcut is turned into the app's Linux shortcut and sent to the
 -- focused window with send_shortcut (SUPER+C -> CTRL+C, SUPER+SHIFT+T -> CTRL+SHIFT+T, ...).
 --
--- Terminals are left alone: they get the real SUPER key. WezTerm already
--- understands SUPER+C/V/T/W/N/1-9/+/-, and it ignores synthetic keys anyway.
+-- Terminals are left alone: they get the real SUPER key. Ghostty (with the
+-- super+ keybinds in ghostty/config) and WezTerm understand SUPER+C/V/T/W/N/
+-- 1-9/+/-. tridactyl.editor is Ghostty too (ghostty-edit).
 -- That is why these binds are non_consuming: the app also sees the original
 -- SUPER key, which GTK, Qt and Firefox ignore.
 --
 -- Keys SUPER keeps for itself (binds.lua): Q, H, M, Space, Tab, and the
 -- Cmd+Shift+3/4/5 screenshots.
 
-local TERMINAL_CLASS = { "wezterm", "kitty", "ghostty", "[Kk]onsole", "Alacritty", "foot" }
+local TERMINAL_CLASS = { "wezterm", "kitty", "ghostty", "[Kk]onsole", "Alacritty", "foot", "^tridactyl%.editor$" }
 local TAB_DIGITS_ON_ALT = { "^firefox$", "^zen$" } -- Firefox on Linux switches tabs with ALT+digit
 
 local function class_matches(patterns)

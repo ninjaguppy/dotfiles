@@ -1,6 +1,6 @@
 -- Hyprland default apps
 
-TERMINAL = "wezterm"
+TERMINAL = "ghostty"
 FILE_MANAGER = "dolphin"
 BROWSER = "firefox"
 EDITOR = "nvim"

@@ -32,6 +32,27 @@ macos-option-as-alt = left
 # search result with it. Ghostty's default for Cmd+Enter is fullscreen.
 keybind = super+enter=text:\x1b[13;9u
 
+# Mac-style Cmd shortcuts. These are Ghostty's defaults on macOS; on Linux
+# (Hyprland's cmd_keys.lua leaves SUPER alone in terminals) they make SUPER
+# act like Cmd, as it did in WezTerm.
+keybind = super+c=copy_to_clipboard
+keybind = super+v=paste_from_clipboard
+keybind = super+t=new_tab
+keybind = super+w=close_surface
+keybind = super+n=new_window
+keybind = super+equal=increase_font_size:1
+keybind = super+minus=decrease_font_size:1
+keybind = super+zero=reset_font_size
+keybind = super+one=goto_tab:1
+keybind = super+two=goto_tab:2
+keybind = super+three=goto_tab:3
+keybind = super+four=goto_tab:4
+keybind = super+five=goto_tab:5
+keybind = super+six=goto_tab:6
+keybind = super+seven=goto_tab:7
+keybind = super+eight=goto_tab:8
+keybind = super+nine=last_tab
+
 # ---- Shell / SSH -------------------------------------------------------------
 # On ssh, copy Ghostty's terminfo (xterm-ghostty) to the remote host so tmux
 # and Neovim on crunchy-pear know the terminal, and fall back to

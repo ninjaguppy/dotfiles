@@ -55,7 +55,7 @@ host_packages() {
       echo alacritty sketchybar skhd
       ;;
     crunchy-pear)
-      echo hypr lazygit less sioyek tridactyl wezterm zshrc
+      echo ghostty hypr lazygit less sioyek tridactyl wezterm zshrc
       # Planned: tmux, systemd-user, bin
       ;;
     milkbook)
