@@ -23,6 +23,13 @@ gtk-titlebar = false
 # Tabs at the bottom on Linux (macOS uses native tabs, which can't move).
 gtk-tabs-location = bottom
 
+# ---- Quick terminal ----------------------------------------------------------
+# The scratchpad: a floating, centred terminal that hides when it loses focus.
+# macOS: Hyper+T runs scratchpad/ghostty-quick.sh. Changing position needs a
+# full Ghostty restart on macOS.
+quick-terminal-position = center
+quick-terminal-size = 60%,60%
+
 # ---- Keyboard ----------------------------------------------------------------
 # Left Option is Alt for Neovim and the shell; right Option still types
 # special characters (WezTerm's macOS default).

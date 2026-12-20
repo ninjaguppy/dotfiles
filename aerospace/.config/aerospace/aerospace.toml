@@ -155,7 +155,8 @@ alt-shift-o = 'move-node-to-workspace O'
 alt-shift-t = 'move-node-to-workspace T'
 
 # Scratchpad keybindings
-cmd-ctrl-alt-shift-t = 'exec-and-forget ~/dotfiles/scratchpad/scratchMacOS.sh com.mitchellh.ghostty Ghostty'
+# Ghostty's quick terminal: floating, centred, separate from normal Ghostty windows
+cmd-ctrl-alt-shift-t = 'exec-and-forget ~/dotfiles/scratchpad/ghostty-quick.sh'
 
 # Paper search popup (research.nvim): floating Neovim with :PaperSearch!
 cmd-ctrl-alt-shift-b = 'exec-and-forget ~/code/math-research-nvim/scripts/paper-popup'
@@ -164,6 +165,16 @@ cmd-ctrl-alt-shift-b = 'exec-and-forget ~/code/math-research-nvim/scripts/paper-
 alt-tab = 'workspace-back-and-forth'
 # See: https://nikitabobko.github.io/AeroSpace/commands#move-workspace-to-monitor
 alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+
+# Monitors, as on crunchy-pear: alt-[ / alt-] focus the monitor to the left /
+# right, with shift move the window there (and follow it), with ctrl move the
+# whole workspace there.
+alt-leftSquareBracket = 'focus-monitor left'
+alt-rightSquareBracket = 'focus-monitor right'
+alt-shift-leftSquareBracket = 'move-node-to-monitor --focus-follows-window left'
+alt-shift-rightSquareBracket = 'move-node-to-monitor --focus-follows-window right'
+alt-ctrl-leftSquareBracket = 'move-workspace-to-monitor left'
+alt-ctrl-rightSquareBracket = 'move-workspace-to-monitor right'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#mode
 alt-space = ['mode foo', 'exec-and-forget borders active_color=0xff7f30cd', 'exec-and-forget sketchybar --bar border_color=0xff7f30cd']
@@ -277,7 +288,7 @@ if.app-id = 'com.omnigroup.OmniFocus'
 run = 'move-node-to-workspace T'
 
 # research.nvim paper-search popup (scripts/paper-popup) floats
-# (started from the wezterm CLI, so it has no bundle id: match on the title only)
+# (match on the title: the window's app depends on the terminal paper-popup uses)
 [[on-window-detected]]
 if.window-title-regex-substring = 'research-popup'
 run = 'layout floating'
