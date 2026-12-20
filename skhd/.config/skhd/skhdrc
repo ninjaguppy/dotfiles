@@ -51,7 +51,7 @@
 #rcmd + rshift + ralt + rctrl + lctrl - e : yabai -m window --focus stack.prev || yabai -m window --focus stack.last
 
 ## Open Terminal
-hyper - return : osascript -e 'tell application "Keyboard Maestro Engine" to do script "New iTerm Window"'
+hyper - return : wezterm
 
 ## Emacs Everywhere (eventually)
    ##hyper - t : emacsclient --eval "(emacs-everywhere)"

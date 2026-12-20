@@ -359,7 +359,10 @@ case $@ in
 "Podcasts")
   icon_result=":podcasts:"
   ;;
-"Alacritty" | "Hyper" | "iTerm2" | "kitty" | "Terminal" | "WezTerm")
+"wezterm-gui")
+  icon_result=":terminal:"
+  ;;
+"Alacritty" | "Hyper" | "iTerm2" | "kitty" | "Terminal")
   icon_result=":terminal:"
   ;;
 "Tor Browser")

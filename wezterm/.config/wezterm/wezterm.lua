@@ -10,8 +10,13 @@ config.font = wezterm.font {
 	stretch = 'Expanded',
 	weight = 'Regular',
 }
+-- Look fonts up only in ~/Library/Fonts instead of scanning every system font
+-- (~1.2 s per new WezTerm process). Missing glyphs fall back to WezTerm's
+-- built-in fonts (JetBrains Mono, Nerd symbols, emoji).
+config.font_dirs = { wezterm.home_dir .. '/Library/Fonts' }
+config.font_locator = 'ConfigDirsOnly'
 
-config.font_size = 17
+config.font_size = 21
 
 
 -- Color Scheme
@@ -35,6 +40,13 @@ config.window_frame = {
 	-- The overall background color of the tab bar when
 	-- the window is not focused
 	inactive_titlebar_bg = '#333333',
+}
+
+-- Keys
+config.keys = {
+	-- Send Cmd+Enter to programs as CSI-u (Neovim sees it as <D-CR>);
+	-- research.nvim uses it to open the top search result.
+	{ key = 'Enter', mods = 'CMD', action = wezterm.action.SendString '\x1b[13;9u' },
 }
 
 -- and finally, return the configuration to wezterm

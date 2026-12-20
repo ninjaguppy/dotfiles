@@ -10,6 +10,7 @@ export PATH="${PATH}:${HOME}/.local/bin/"
 export PATH=$PATH:/opt/homebrew/Cellar/python@3.9/3.9.10/Frameworks/Python.framework/Versions/3.9/bin/
 export PATH=$PATH:/Users/lucaskerbs/Library/Python/3.11/bin
 export PATH=$PATH:/Applications/Alacritty.app/Contents/MacOS/alacritty
+# export PATH="/Library/TeX/texbin:$PATH"
 # User configuration
 
 EDITOR='nvim'
@@ -38,6 +39,10 @@ function push() {
 
 alias convim=" cd ~/.config/nvim && nvim"
 
+# Dev branch of the nvim config (git worktree at ~/.config/nvim-dev, own plugins/state)
+alias nvim-dev="NVIM_APPNAME=nvim-dev nvim"
+alias convim-dev="cd ~/.config/nvim-dev && NVIM_APPNAME=nvim-dev nvim"
+
 
 export PATH="/opt/homebrew/opt/node@18/bin:$PATH"
 export PATH="/Applications/Alacritty.app/Contents/MacOS/alacritty:$PATH"
@@ -65,6 +70,8 @@ eval "$(zoxide init zsh)"
 
 alias cd="z"
 alias ls="eza --icons=always"
+alias lg="lazygit"
+alias ..="cd .."
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh

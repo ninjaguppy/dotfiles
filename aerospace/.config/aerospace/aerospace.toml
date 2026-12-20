@@ -67,8 +67,8 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 inner.horizontal = 10
 inner.vertical =   10
 outer.left =       10
-outer.bottom =     10
-outer.top =        48
+outer.bottom =     48
+outer.top =        10
 #outer.top =        10
 outer.right =      10
 
@@ -150,10 +150,15 @@ alt-shift-6 = 'move-node-to-workspace 6'
 alt-shift-a = 'move-node-to-workspace A'
 alt-shift-c = 'move-node-to-workspace C'
 alt-shift-d = 'move-node-to-workspace D'
-alt-shift-m = 'move-node-to-workspace M'
+# alt-shift-m = 'move-node-to-workspace M'
 alt-shift-o = 'move-node-to-workspace O'
 alt-shift-t = 'move-node-to-workspace T'
 
+# Scratchpad keybindings
+cmd-ctrl-alt-shift-t = 'exec-and-forget ~/dotfiles/scratchpad/scratchMacOS.sh com.github.wez.wezterm WezTerm'
+
+# Paper search popup (research.nvim): floating Neovim with :PaperSearch!
+cmd-ctrl-alt-shift-b = 'exec-and-forget ~/code/math-research-nvim/scripts/paper-popup'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
 alt-tab = 'workspace-back-and-forth'
@@ -271,3 +276,8 @@ run = 'move-node-to-workspace A'
 if.app-id = 'com.omnigroup.OmniFocus'
 run = 'move-node-to-workspace T'
 
+# research.nvim paper-search popup (scripts/paper-popup) floats
+# (started from the wezterm CLI, so it has no bundle id: match on the title only)
+[[on-window-detected]]
+if.window-title-regex-substring = 'research-popup'
+run = 'layout floating'
