@@ -52,12 +52,12 @@ host_name() {
 host_packages() {
   case "$1" in
     honeycrisp)
-      echo aerospace karabiner lazygit sioyek tridactyl wezterm zshrc
+      echo aerospace karabiner lazygit less sioyek tridactyl wezterm zshrc
       # Legacy, still stowed; drop once decided: alacritty sketchybar skhd
       echo alacritty sketchybar skhd
       ;;
     crunchy-pear)
-      echo lazygit sioyek tridactyl wezterm zshrc
+      echo lazygit less sioyek tridactyl wezterm zshrc
       # Planned: tmux, hypr, systemd-user, bin
       ;;
     milkbook)

@@ -1,0 +1,18 @@
+# less keys, Colemak-DH, following the nvim scheme (lua/colemak.lua in
+# ninjaguppy/nvim). Stowed from ~/dotfiles/less. less reads this source file
+# directly (since v582), so no `lesskey` compile step.
+# Covers everything that pages through less: man (also via bat), git, journalctl…
+# Unchanged: arrows, space/b, d/u, g/G, / and ?, q.
+
+#command
+# m n e i = left / down / up / right
+n   forw-line
+e   back-line
+m   left-scroll
+i   right-scroll
+# N / E = half a page down / up
+N   forw-scroll
+E   back-scroll
+# k / K = next / previous match
+k   repeat-search
+K   reverse-search
