@@ -1,13 +1,81 @@
-" Rebinds for colemak
+" Tridactyl — Colemak-DH motions
+"
+" Same layout as .vimrc's langmap and Doom's evil-colemak-basics (mod-dh):
+"   m n e i -> h j k l   (move)
+"   k       -> n         (next search match)
+"   u       -> i         (insert)
+"   l       -> u         (undo)
+"   f       -> e         (end of word)
+"   t f j   rotation     (t = f, j = t)
+"   h       -> m         (marks)
+"
+" Every key below is bound to what its QWERTY partner does in Tridactyl's
+" defaults, so the stock Tridactyl docs still apply after the rotation.
 
-" hjkl --> hnei
+" ---- Directions: m n e i ---------------------------------------------------
+"  m n e i  scroll       (Tridactyl h j k l)
 bind m scrollpx -50
 bind n scrollline 10
 bind e scrollline -10
 bind i scrollpx 50
 
-"  HJKL --> HNEI
+"  M N E I  history / tabs   (Tridactyl H J K L)
 bind M back
 bind N tabprev
 bind E tabnext
 bind I forward
+
+" ---- Displaced keys ----------------------------------------------------------
+" k K  next / previous search match   (n N)
+bind k findnext 1
+bind K findnext -1
+
+" l L  restore closed tab / window    (u U)
+bind l undo
+bind L undo window
+
+" t T  follow hint / in background tab  (f F)
+bind t hint
+bind T hint -b
+" f F  keep hints on f too: Tridactyl has no e motion for f to take over.
+bind f hint
+bind F hint -b
+
+" j J  open in new tab / current URL in new tab  (t T)
+bind j fillcmdline tabopen
+bind J current_url tabopen
+
+" h H  set mark / quickmark   (m M)
+bind h gobble 1 markadd
+bind H gobble 1 quickmark
+
+" u U  focus last input / ignore mode   (gi I)
+bind u focusinput -l
+bind U mode ignore
+
+" ---- g prefixes, rotated the same way ----------------------------------------
+bind gu focusinput -l
+bind gl urlparent
+bind gL urlroot
+bind gj tabnext_gt
+bind gJ tabprev
+bind gt viewsource
+
+" ---- Visual mode -------------------------------------------------------------
+bind --mode=visual m js document.getSelection().modify("extend","backward","character")
+bind --mode=visual n js document.getSelection().modify("extend","forward","line")
+bind --mode=visual e js document.getSelection().modify("extend","backward","line")
+bind --mode=visual i js document.getSelection().modify("extend","forward","character")
+bind --mode=visual f js document.getSelection().modify("extend","forward","word")
+unbind --mode=visual h
+unbind --mode=visual j
+unbind --mode=visual k
+unbind --mode=visual l
+
+" ---- Hints on the Colemak home row -------------------------------------------
+set hintchars arstneiodhgmwfpluyzxcvbkjq
+
+" ---- External editor (Ctrl+I in a text box) ----------------------------------
+" --always-new-process keeps wezterm in the foreground until nvim quits, so
+" Tridactyl knows when to read the text back. The class lets Hyprland float it.
+set editorcmd wezterm start --always-new-process --class tridactyl_editor -- nvim %f
