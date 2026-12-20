@@ -150,7 +150,7 @@ alt-shift-6 = 'move-node-to-workspace 6'
 alt-shift-a = 'move-node-to-workspace A'
 alt-shift-c = 'move-node-to-workspace C'
 alt-shift-d = 'move-node-to-workspace D'
-# alt-shift-m = 'move-node-to-workspace M'
+alt-shift-m = 'move-node-to-workspace M'
 alt-shift-o = 'move-node-to-workspace O'
 alt-shift-t = 'move-node-to-workspace T'
 
@@ -160,6 +160,14 @@ cmd-ctrl-alt-shift-t = 'exec-and-forget ~/dotfiles/scratchpad/ghostty-quick.sh'
 
 # Paper search popup (research.nvim): floating Neovim with :PaperSearch!
 cmd-ctrl-alt-shift-b = 'exec-and-forget ~/code/math-research-nvim/scripts/paper-popup'
+
+# Launchers, as on crunchy-pear (SYS = cmd-ctrl there). Activity monitor runs
+# btop if it's installed, else top.
+ctrl-shift-esc = 'exec-and-forget ~/.config/aerospace/ghostty-run.sh "command -v btop >/dev/null && exec btop || exec top"'
+cmd-ctrl-a = 'exec-and-forget ~/.config/aerospace/ghostty-run.sh "command -v btop >/dev/null && exec btop || exec top"'
+cmd-ctrl-b = 'exec-and-forget open -a Firefox'
+cmd-ctrl-e = 'exec-and-forget open -b com.cocoatech.PathFinder-setapp'
+cmd-ctrl-c = 'exec-and-forget open -a "Digital Color Meter"'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
 alt-tab = 'workspace-back-and-forth'
