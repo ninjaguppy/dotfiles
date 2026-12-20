@@ -1,0 +1,102 @@
+tap "asmvik/formulae", "https://github.com/asmvik/homebrew-formulae.git"
+tap "felixkratz/formulae", "https://github.com/FelixKratz/homebrew-formulae"
+tap "homebrew-zathura/zathura"
+tap "nikitabobko/tap"
+tap "openemu-silicon/openemu-silicon", "https://github.com/OpenEmu-Silicon/OpenEmu-Silicon", trusted: true
+# Backend processor for BibLaTeX
+brew "biber"
+# Cross-platform make
+brew "cmake"
+# Device tree compiler
+brew "dtc"
+# Modern, maintained replacement for ls
+brew "eza"
+# Like neofetch, but much faster because written mostly in C
+brew "fastfetch"
+# Simple, fast and user-friendly alternative to find
+brew "fd"
+# X11 implementation of the Remote Desktop Protocol (RDP)
+brew "freerdp"
+# Command-line fuzzy finder written in Go
+brew "fzf"
+# GitHub command-line tool
+brew "gh"
+# Distributed revision control system
+brew "git"
+# GNU Privacy Guard (OpenPGP)
+brew "gnupg"
+# Configurable static site generator
+brew "hugo"
+# Comprehensive RPC framework
+brew "ice"
+# Tools and libraries to manipulate images in select formats
+brew "imagemagick"
+# Lightweight and flexible command-line JSON processor
+brew "jq"
+# Simple terminal UI for git commands
+brew "lazygit"
+# Package manager for the Lua programming language
+brew "luarocks"
+# Ambitious Vim-fork focused on extensibility and agility
+brew "neovim"
+# Small build system for use with gyp or CMake
+brew "ninja"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
+# Create, run, and share large language models (LLMs)
+brew "ollama"
+# Swiss-army knife of markup format conversion
+brew "pandoc"
+# General-purpose scripting language
+brew "php"
+# Execute binaries from Python packages in isolated environments
+brew "pipx"
+# Paste PNG into files
+brew "pngpaste"
+# Fast, disk space efficient package manager
+brew "pnpm"
+# Python package management tool
+brew "poetry"
+# Theme for zsh
+brew "powerlevel10k"
+# Simple and powerful dual-screen PDF reader designed for presentations
+brew "pympress"
+# Cross-platform application and UI framework
+brew "qt"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
+# Organize software neatly under a single directory tree (e.g. /usr/local)
+brew "stow"
+# Display directories as trees (with optional color/HTML output)
+brew "tree"
+# Internet file retriever
+brew "wget"
+# Tracks most-used directories to make cd smarter
+brew "z"
+# Shell extension to navigate your filesystem faster
+brew "zoxide"
+# Fish-like fast/unobtrusive autosuggestions for zsh
+brew "zsh-autosuggestions"
+# Fish shell like syntax highlighting for zsh
+brew "zsh-syntax-highlighting"
+cask "nikitabobko/tap/aerospace"
+# Open source desktop password manager with encrypted vault and autofilling
+cask "bitwarden"
+# Mouse utility to add gesture functions and smooth scrolling to 3rd party mice
+cask "mac-mouse-fix"
+# Full TeX Live distribution with GUI applications
+cask "mactex"
+# Native Apple Silicon port of the OpenEmu multi-system emulator
+cask "openemu-silicon/openemu-silicon/openemu-silicon"
+# Emoji picker optimised for blind people
+cask "rocket"
+# Mathematics software system
+cask "sage"
+# Tool that provides consistent, highly configurable symbols for apps
+cask "sf-symbols"
+# PDF reader and note-taking application
+cask "skim"
+# Mesh VPN based on WireGuard
+cask "tailscale-app"
+# GPU-accelerated cross-platform terminal emulator and multiplexer
+cask "wezterm"

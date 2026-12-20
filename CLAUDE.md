@@ -24,33 +24,37 @@ All on Tailscale; `honeycrisp`'s `~/.ssh/config` defines `milkbook`, `crunchy-pe
 
 ## 3. Current state vs. target
 
-**Now (Dec 2026):** copy-based. `backup.sh` copies files from `$HOME` into the repo and commits. Top-level folders (`aerospace`, `alacritty`, `iterm2`, `karabiner`, `sketchybar`, `skhd`, `yabai`, `wezterm`, `sioyek`, `.doom.d`, `.vimrc`, `lucastex.sty`) are those copies; some are legacy (yabai/skhd were replaced by AeroSpace). `crunchy-pear`'s clone is behind `honeycrisp`'s; pull before working there.
+**Now (Dec 2026): mostly on GNU Stow.** One package per program, mirroring `$HOME`: `<pkg>/.config/<prog>/...` or `<pkg>/.<file>`.
 
-**Target: GNU Stow.** One package per program, mirroring `$HOME`: `<pkg>/.config/<prog>/...` or `<pkg>/.<file>`.
+- `install.sh` stows a host's packages (the `hostname -s` → package map is `host_packages()` in it). Anything already at a target that isn't the repo's symlink is moved to `~/.dotfiles-backup/<timestamp>/` first. Flags: `-n` dry run, `-l` list the host's packages, `-p` also install system packages from `packages/`, or name packages to do only those.
+- `install.sh -u` goes the other way (there is no separate backup/update script; stowed edits are already in the repo): refreshes `packages/` for the host, copies `lucastex.sty` from Dropbox, and warns about packages that are no longer fully stowed. Commit with git or lazygit afterwards.
+- `hooks/pre-commit` refuses commits that add anything looking like a secret or IP address; `install.sh` enables it with `git config core.hooksPath hooks` (per clone, so run `install.sh` once on each machine). `--no-verify` bypasses it for a false positive.
+- Stowed on honeycrisp: aerospace, karabiner, lazygit, sioyek, tridactyl, wezterm, zshrc, and legacy alacritty, sketchybar, skhd. Stowed on crunchy-pear: sioyek, tridactyl, wezterm.
+- Not packages yet: `.doom.d`, `.vimrc`, `lucastex.sty` (copied, not stowed), `iterm2` (a bare plist, wrong layout for stow), `yabai` (legacy, unstowed), `scratchpad/`.
 
 - Link: `stow -d ~/dotfiles -t ~ <pkg>`; unlink: `stow -d ~/dotfiles -t ~ -D <pkg>`; dry run: add `-n -v`.
 - **Adopting an existing config:** back it up, then move the whole directory into the package and stow in one command, so Stow makes a single folded directory symlink and files the program creates later land in the repo:
   `cp -a ~/.config/X ~/.config/X.bak && mv ~/.config/X ~/dotfiles/X/.config/X && stow -d ~/dotfiles -t ~ X`
 - Then check: `ls -ld ~/.config/X` shows a symlink into `~/dotfiles/X`.
-- Migrate one package at a time, commit each. Retire `backup.sh` once everything in use is stowed.
+- Add the package to `host_packages()` in `install.sh`, then commit. Migrate one package at a time.
 
 ## 4. Packages and which machine owns them
 
 | Package | Target | Machines | Status |
 |---|---|---|---|
-| `aerospace` | `~/.config/aerospace` | honeycrisp | copy; to stow. Holds the Hyper+B paper-popup binding |
-| `wezterm` | `~/.config/wezterm` | honeycrisp (Macs) | copy; to stow. Current terminal; kitty/Ghostty is an undecided switch |
-| `sioyek` | `~/.config/sioyek/keys_user.config` (same path on macOS and Linux) | honeycrisp, crunchy-pear | to stow; Colemak keys |
-| `karabiner` | `~/.config/karabiner` | honeycrisp | copy; to stow |
+| `aerospace` | `~/.config/aerospace` | honeycrisp | stowed. Holds the Hyper+B paper-popup binding |
+| `wezterm` | `~/.config/wezterm` | honeycrisp, crunchy-pear | stowed. Current terminal; kitty/Ghostty is an undecided switch |
+| `sioyek` | `~/.config/sioyek/keys_user.config` (same path on macOS and Linux) | honeycrisp, crunchy-pear | stowed on both. On crunchy-pear sioyek is upstream's v2.0.0 AppImage, unpacked to `~/.local/opt/sioyek` (no fuse2 needed) with a `~/.local/bin/sioyek` launcher and a `~/.local/share/applications` entry; not in pacman repos. It ships only the X11 Qt backend, so it runs under XWayland. Colemak keys. On macOS sioyek 2.0 also reads `~/Library/Application Support/sioyek/keys_user.config`; leave that empty |
+| `karabiner` | `~/.config/karabiner` | honeycrisp | stowed |
 | `lazygit` | `~/.config/lazygit` | honeycrisp, crunchy-pear | stowed on honeycrisp. `X` menu syncs GitHub + Overleaf remotes via `overleaf.sh` (finds the remote whose URL has overleaf.com; merges, never rebases). macOS needs `LG_CONFIG_FILE` (set in `.zshrc`) or lazygit reads `~/Library/Application Support/lazygit` |
-| `zsh` | `~/.zshrc` (shared; `if [[ $OSTYPE == darwin* ]]` for OS differences; sources `~/.zshrc.local` if present) | honeycrisp, crunchy-pear | to create. Must put `~/.local/bin` on PATH (Claude Code lives there on crunchy-pear) |
+| `tridactyl` | `~/.config/tridactyl` | honeycrisp, crunchy-pear | stowed |
+| `zshrc` | `~/.zshrc` (shared; `if [[ $OSTYPE == darwin* ]]` for OS differences; sources `~/.zshrc.local` if present) | honeycrisp, crunchy-pear | stowed on honeycrisp; make it shared before crunchy-pear. Must put `~/.local/bin` on PATH (Claude Code lives there on crunchy-pear) |
 | `hypr` | `~/.config/hypr` | crunchy-pear | **not stowed yet** (`~/.config/hypr` is still a plain directory) |
 | `tmux` | `~/.tmux.conf` | crunchy-pear only (**no tmux on honeycrisp**: nested tmux) | file drafted in `tmux/.tmux.conf`; not on crunchy-pear yet |
 | `systemd-user` | `~/.config/systemd/user/tmux.service` | crunchy-pear | planned: starts tmux session `main` at boot (needs `loginctl enable-linger`, currently off); stops Minecraft cleanly on shutdown |
 | `bin` | `~/.local/bin/mc-start` (+ `mc-stop`) | crunchy-pear | planned: Minecraft server in tmux session `mc` |
-| `packages` | not stowed | all | planned: `Brewfile.honeycrisp`, `Brewfile.milkbook` (`brew bundle dump --file=packages/Brewfile.<name> --force`), `pacman.crunchy-pear.txt` (`pacman -Qqe`); used to bootstrap a machine |
+| `packages` | not stowed | all | written by `install.sh -u`: `Brewfile.<host>` (`brew bundle dump`), `pacman.<host>.txt` (`pacman -Qqen`) and `aur.<host>.txt` (`pacman -Qqem`); `install.sh -p` installs them |
 
-Keep a per-host package list (a small script or Makefile mapping `hostname -s` to stow packages) once more than a couple of packages are stowed.
 
 ## 5. Testing changes safely
 
@@ -66,9 +70,9 @@ Keep a per-host package list (a small script or Makefile mapping `hostname -s` t
 
 ## 7. Bootstrapping and syncing
 
-**New machine:** install the package manager, then git and stow; `git clone https://github.com/ninjaguppy/dotfiles ~/dotfiles`; install packages from the machine's list in `packages/`; back up existing configs, then stow that host's packages; create `~/.zshrc.local` with secrets by hand; clone `ninjaguppy/nvim` to `~/.config/nvim`.
+**New machine:** install the package manager, then git and stow; `git clone https://github.com/ninjaguppy/dotfiles ~/dotfiles`; add the host to `host_name()`/`host_packages()` in `install.sh`; `./install.sh -n -p`, then `./install.sh -p`; create `~/.zshrc.local` with secrets by hand; clone `ninjaguppy/nvim` to `~/.config/nvim`.
 
-**Existing machine:** `git -C ~/dotfiles pull`, then re-stow that host's packages (`stow -R`) to pick up new files; refresh its package list in `packages/` and commit if it changed.
+**Existing machine:** `git -C ~/dotfiles pull`, then `./install.sh` (re-stows to pick up new files); `./install.sh -u` to refresh its package list, then commit.
 
 ## 8. Conventions
 
