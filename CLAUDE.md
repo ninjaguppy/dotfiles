@@ -71,7 +71,7 @@ Keep a per-host package list (a small script or Makefile mapping `hostname -s` t
 
 ## 8. Conventions
 
-- **Keyboard: Colemak-DH.** Keybindings in every tool follow the Neovim scheme where an equivalent exists: `m n e i` = left/down/up/right, `k`/`K` next/prev match, `h` mark, `t` find char, `j` till, `f`/`F` end of word/WORD, `l`/`L` undo/redo, `u` insert, `N` join. The source of truth is the applied `lua/colemak.lua` in `ninjaguppy/nvim`; a drafted full rewrite exists but is **not** applied, so don't follow it.
+- **Keyboard: Colemak-DH.** Keybindings in every tool follow the Neovim scheme where an equivalent exists: `m n e i` = left/down/up/right, `k`/`K` next/prev match, `f`/`F` end of word/WORD, `l`/`L` undo/redo, `u`/`U` insert, `j` fold prefix (full table in `~/.config/nvim/CLAUDE.md`). The source of truth is the applied `lua/colemak.lua` in `ninjaguppy/nvim`; a drafted full rewrite exists but is **not** applied, so don't follow it.
 - **Fonts:** a Nerd Font on honeycrisp and crunchy-pear.
 - **Privacy:** nothing here sends private notes or handwriting to a cloud API; that goes only to the local Ollama on crunchy-pear.
 
