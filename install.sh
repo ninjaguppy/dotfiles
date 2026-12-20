@@ -5,7 +5,7 @@
 # ~/.dotfiles-backup/<timestamp>/ first, so stow can make one folded symlink
 # per config directory. Safe to re-run: stowed packages are re-stowed (-R) to
 # pick up new files. With -u it instead snapshots this machine into the repo
-# (package list, lucastex.sty) and reports packages that came unstowed; edits
+# (package list) and reports packages that came unstowed; edits
 # to stowed configs need no copying, since they are symlinks into the repo.
 # Also points git at hooks/ (a pre-commit secret/IP check; the repo is public).
 # Written for bash 3.2 (macOS /bin/bash) and Linux.
@@ -14,7 +14,6 @@ set -euo pipefail
 DOTFILES="${DOTFILES:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)}"
 TARGET="$HOME"
 BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
-LUCASTEX="$HOME/Library/CloudStorage/Dropbox/math/Automation/style/lucastex.sty"
 
 # Directories shared by many programs. Stow never folds these into a symlink;
 # the first path below them is the "fold point" that gets linked.
@@ -31,9 +30,8 @@ Stow this host's packages (or only the ones named) into \$HOME.
   -p   also install system packages from packages/ (brew bundle / pacman)
   -l   list this host's packages and exit
   -u   update the repo from this machine instead of stowing: refresh
-       packages/ (Brewfile / pacman lists), copy lucastex.sty from Dropbox,
-       warn about packages that are no longer fully stowed. Then commit
-       with git or lazygit as usual.
+       packages/ (Brewfile / pacman lists) and warn about packages that
+       are no longer fully stowed. Then commit with git or lazygit as usual.
   -h   this help
 EOF
 }
@@ -208,10 +206,6 @@ check_links() {
 update_repo() {
   local host=$1; shift
   refresh_package_list "$host"
-  if [ -f "$LUCASTEX" ]; then
-    say "== lucastex.sty"
-    run cp "$LUCASTEX" "$DOTFILES/lucastex.sty"
-  fi
   command -v stow >/dev/null && check_links "$@"
   git -C "$DOTFILES" status --short
 }

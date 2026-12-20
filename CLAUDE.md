@@ -27,10 +27,10 @@ All on Tailscale; `honeycrisp`'s `~/.ssh/config` defines `milkbook`, `crunchy-pe
 **Now (Dec 2026): mostly on GNU Stow.** One package per program, mirroring `$HOME`: `<pkg>/.config/<prog>/...` or `<pkg>/.<file>`.
 
 - `install.sh` stows a host's packages (the `hostname -s` → package map is `host_packages()` in it). Anything already at a target that isn't the repo's symlink is moved to `~/.dotfiles-backup/<timestamp>/` first. Flags: `-n` dry run, `-l` list the host's packages, `-p` also install system packages from `packages/`, or name packages to do only those.
-- `install.sh -u` goes the other way (there is no separate backup/update script; stowed edits are already in the repo): refreshes `packages/` for the host, copies `lucastex.sty` from Dropbox, and warns about packages that are no longer fully stowed. Commit with git or lazygit afterwards.
+- `install.sh -u` goes the other way (there is no separate backup/update script; stowed edits are already in the repo): refreshes `packages/` for the host and warns about packages that are no longer fully stowed. Commit with git or lazygit afterwards.
 - `hooks/pre-commit` refuses commits that add anything looking like a secret or IP address; `install.sh` enables it with `git config core.hooksPath hooks` (per clone, so run `install.sh` once on each machine). `--no-verify` bypasses it for a false positive.
 - Stowed on honeycrisp: aerospace, karabiner, lazygit, less, sioyek, tridactyl, wezterm, zshrc, and legacy alacritty, sketchybar, skhd. Stowed on crunchy-pear: lazygit, less, sioyek, tridactyl, wezterm, zshrc.
-- Not packages yet: `.doom.d`, `.vimrc`, `lucastex.sty` (copied, not stowed), `iterm2` (a bare plist, wrong layout for stow), `yabai` (legacy, unstowed), `scratchpad/`.
+- Not packages yet: `.doom.d`, `.vimrc`, `lucastex.sty` (not stowed: it is the master copy; documents load it as `\usepackage{/Users/lucaskerbs/dotfiles/lucastex}`. Merged on 2026-12-20 with the general parts of the `paperstyle.sty` files in `~/math/projects`; the Dropbox copy under `Automation/style` is an old frozen version that 95 old homework files still load), `iterm2` (a bare plist, wrong layout for stow), `yabai` (legacy, unstowed), `scratchpad/`.
 
 - Link: `stow -d ~/dotfiles -t ~ <pkg>`; unlink: `stow -d ~/dotfiles -t ~ -D <pkg>`; dry run: add `-n -v`.
 - **Adopting an existing config:** back it up, then move the whole directory into the package and stow in one command, so Stow makes a single folded directory symlink and files the program creates later land in the repo:

@@ -1,7 +1,11 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{lucastex.sty}[2022/09/02 Personal Style Package]
+\ProvidesPackage{lucastex}[2026/12/20 Personal Style Package]
+% Master copy: ~/dotfiles/lucastex.sty (load it as
+% \usepackage{/Users/lucaskerbs/dotfiles/lucastex}). Merges the old lucastex
+% with the general parts of the paperstyle.sty files in ~/math/projects.
+% Project-specific notation stays in each project's own .sty.
 
-%load packages
+%% Packages %%
 \RequirePackage{amsmath}
 \RequirePackage{amsfonts}
 \RequirePackage{amssymb}
@@ -10,43 +14,27 @@
 \RequirePackage{mathrsfs}
 \RequirePackage{faktor}
 \RequirePackage{bbm}
+\RequirePackage{bm}
 \RequirePackage{wrapfig}
 \RequirePackage{array}
 \RequirePackage{graphicx}
+\RequirePackage{subcaption}
 \RequirePackage{tikz}
 \RequirePackage{tikz-cd}
+\RequirePackage{quiver}
 \RequirePackage{enumerate}
 \RequirePackage[margin=1.0in]{geometry}
 \RequirePackage[T1]{fontenc}
-\RequirePackage{esint}
 \RequirePackage[english]{babel}
-
+\RequirePackage{esint}
 \RequirePackage{import}
 \RequirePackage{xifthen}
 \RequirePackage{pdfpages}
 \RequirePackage{transparent}
 \RequirePackage{comment}
+\RequirePackage{marginnote}
 
-
-\usepackage{/Users/lucaskerbs/Library/CloudStorage/Dropbox/math/Automation/style/quiver}
-
-\newtheorem{theorem}{Theorem}[section]
-\newtheorem{prop}[theorem]{Proposition}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{cor}[theorem]{Corollary}
-\newtheorem{conj}[theorem]{Conjecture}
-
-\theoremstyle{definition}
-\newtheorem{defn}{Definition}[section]
-
-\theoremstyle{remark}
-\newtheorem*{remark}{Remark}
-
-\newcommand{\red}{\color{red}}
-\newcommand{\blue}{\color{blue}}
-\newcommand{\green}{\color{green}}
-
-
+%% Figures %%
 \newcommand{\incfig}[1]{%
 \def\svgwidth{0.5\columnwidth}
 \import{./img/}{#1.pdf_tex}
@@ -57,11 +45,14 @@
   \vphantom{\big|} % pretend it's a little taller at normal size
   \right|_{#2} % this is the delimiter
   }}
-%General shortcuts
+
+%% Blackboard bold and shortcuts %%
 \renewcommand{\AA}{\mathbb{A}}
 \renewcommand{\S}{\mathbb{S}}
 \newcommand{\BB}{\mathbb{B}}
 \newcommand{\CC}{\mathbb{C}}
+\newcommand{\DD}{\mathbb{D}}
+\newcommand{\EE}{\mathbb{E}}
 \newcommand{\FF}{\mathbb{F}}
 \newcommand{\HH}{\mathbb{H}}
 \newcommand{\NN}{\mathbb{N}}
@@ -69,12 +60,50 @@
 \newcommand{\QQ}{\mathbb{Q}}
 \newcommand{\RR}{\mathbb{R}}
 \newcommand{\ZZ}{\mathbb{Z}}
-\newcommand{\EE}{\mathbb{E}}
 \newcommand{\Id}{\mathbbm{1}}
 \newcommand{\wms}{\textsc{wms} }
 \newcommand{\wma}{\textsc{wma} }
 \newcommand{\wwlog}{\textsc{wlog} }
+\newcommand{\del}{\partial}
+\newcommand{\inv}{^{-1}}
+\newcommand{\capdot}{\mathbin{\mathaccent\cdot\cap}}
+
+%% Calligraphic letters: \cA ... \cZ %%
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
+
+%% Operators %%
 \DeclareMathOperator{\aut}{Aut}
+\DeclareMathOperator{\homeo}{Homeo}
+\DeclareMathOperator{\Out}{Out}
+\DeclareMathOperator{\Cay}{Cay}
+\DeclareMathOperator{\emb}{Emb}
+\DeclareMathOperator{\mon}{Mon}
+\DeclareMathOperator{\Th}{Th}
 \DeclareMathOperator{\pr}{pr}
 \DeclareMathOperator{\spn}{span}
 \DeclareMathOperator{\bor}{Bor}
@@ -92,17 +121,23 @@
 \DeclareMathOperator{\dist}{dist}
 \DeclareMathOperator{\Res}{Res}
 \DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Der}{Der}
 \DeclareMathOperator{\innt}{int}
 \DeclareMathOperator{\Fr}{Fr}
-\DeclareMathOperator{\homeo}{Homeo}
-
-
-
-%This allows you to explain your equals sign with some text above is---the text
-%is ignored by =align= spacing
-\newcommand{\exeq}[2][=]{\stackrel{\mathclap{\normalfont\mbox{\tiny #2}}}{#1}}
-
+\DeclareMathOperator{\fr}{Fr}
+\DeclareMathOperator{\sk}{Sk}
 \newcommand{\gal}[1][]{\Gall_{#1}}
+
+%% Symbols %%
+\newcommand{\rquotient}[2]{{\left.\raisebox{.2em}{$#1$}\middle/\raisebox{-.2em}{$#2$}\right.}}
+\newcommand{\lquotient}[2]{{\left.\raisebox{-.2em}{$#1$}\middle\backslash\raisebox{.2em}{$#2$}\right.}}
+\newcommand{\acts}{\curvearrowright}
+\newcommand{\racts}{\curvearrowleft}
+\newcommand{\notni}{\not\owns}
+
+% Explain an equals sign with text above it; the text is ignored by align spacing.
+\newcommand{\exeq}[2][=]{\stackrel{\mathclap{\normalfont\mbox{\tiny #2}}}{#1}}
 
 \newcommand{\ds}{\displaystyle}
 
@@ -113,25 +148,19 @@
 \renewcommand\qedsymbol{$\blacksquare$}
 \let\emptyset\varnothing
 
-%%% The code below makes it so that \abs and \norm both work and scale to the
-%%% size of the arguement
+% \abs and \norm scale to their argument; the starred versions don't.
 \DeclarePairedDelimiter\abs{\lvert}{\rvert}%
 \DeclarePairedDelimiter\norm{\lVert}{\rVert}%
-
-%% This makes those nice cirled numbers
-\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
-            \node[shape=circle,draw,inner sep=2pt] (char) {#1};}}
-
-% Swap the definition of \abs* and \norm*, so that \abs
-% and \norm resizes the size of the brackets, and the
-% starred version does not.
 \makeatletter
 \let\oldabs\abs
 \def\abs{\@ifstar{\oldabs}{\oldabs*}}
-%
 \let\oldnorm\norm
 \def\norm{\@ifstar{\oldnorm}{\oldnorm*}}
 \makeatother
+
+% Circled numbers
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,draw,inner sep=2pt] (char) {#1};}}
 
 % Dagger footnote
 \newcounter{daggerfootnote}
@@ -143,7 +172,102 @@
     \renewcommand*{\thefootnote}{\arabic{footnote}}%
     }
 
-%Table of Contents: Include paragraph in the TOC but don't number them
+%% Colours and margin comments %%
+\newcommand{\red}{\color{red}}
+\newcommand{\blue}{\color{blue}}
+\newcommand{\green}{\color{green}}
+\newcommand{\purple}{\color{purple}}
+\newcommand{\rmargin}[2][0cm]{\marginnote{\textcolor{red}{#2}}[#1]}
+% \todo{...} in the margin, \todo[inline]{...} in the text.
+% \usepackage[disable]{todonotes} before this package hides them all.
+\RequirePackage{todonotes}
+
+%% Cross-linking %%
 \RequirePackage[bookmarksopen=true,bookmarksopenlevel=5]{hyperref}
+\hypersetup{
+	colorlinks,
+	linkcolor={magenta},
+	citecolor={cyan},
+	urlcolor={blue}
+}
+\RequirePackage{cleveref}  % \cref, \Cref name the theorem type
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{5}
+
+%% Theorems %%
+% Everything shares the equation counter, numbered by section (1.1, 1.2, ...).
+% Definitions, remarks, examples, notation and claims end with a natural sign.
+\RequirePackage{thmtools}
+\RequirePackage{thm-restate}
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}[equation]{Theorem}
+\newtheorem{lemma}[equation]{Lemma}
+\newtheorem{proposition}[equation]{Proposition}
+\newtheorem{corollary}[equation]{Corollary}
+\newtheorem{conjecture}[equation]{Conjecture}
+\newtheorem{fact}[equation]{Fact}
+\newtheorem{problem}[equation]{Problem}
+\newtheorem{observation}[equation]{Observation}
+% Short names from the old lucastex.
+\newtheorem{prop}[equation]{Proposition}
+\newtheorem{cor}[equation]{Corollary}
+\newtheorem{conj}[equation]{Conjecture}
+% Lettered main theorems: Theorem A, Theorem B, ...
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\theoremstyle{definition}
+% exam.cls already has a question counter (\question); skip it there.
+\makeatletter
+\@ifundefined{c@question}{\newtheorem{question}[equation]{Question}}{}
+\makeatother
+\newtheorem{motivation}[equation]{Motivation}
+\newtheorem{guess}[equation]{Guess}
+\newtheorem{claim2}[equation]{Claim}
+\declaretheorem[numbered=no,style=remark,qed=$\natural$]{notation}
+\declaretheorem[numbered=no,style=remark,qed=$\natural$]{claim}
+\declaretheorem[style=remark,qed=$\natural$,sibling=theorem]{remark}
+\declaretheorem[style=remark,qed=$\natural$,sibling=theorem]{example}
+\declaretheorem[style=definition,qed=$\natural$,sibling=theorem]{definition}
+\declaretheorem[style=definition,qed=$\natural$,sibling=theorem,name=Definition]{defn}
+\declaretheorem[style=definition,qed=$\natural$,sibling=theorem,name=Construction]{construction}
+
+%% Part headings: "Part I: Title" on one line (article only; exam.cls's
+%% \part is a question part and other classes have their own) %%
+\makeatletter
+\@ifclassloaded{article}{%
+\renewcommand\part{%
+   \if@noskipsec \leavevmode \fi
+   \par
+   \addvspace{4ex}%
+   \@afterindentfalse
+   \secdef\@part\@spart}
+\def\@part[#1]#2{%
+    \ifnum \c@secnumdepth >\m@ne
+      \refstepcounter{part}%
+      \addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+    \else
+      \addcontentsline{toc}{part}{#1}%
+    \fi
+    {\parindent \z@ \center
+     \interlinepenalty \@M
+     \normalfont
+     \ifnum \c@secnumdepth >\m@ne
+       \Large\bfseries \partname \nobreakspace\thepart :
+     \fi
+     \Large \bfseries #2%
+     \par}%
+    \nobreak
+    \vskip 3ex
+    \@afterheading}
+\def\@spart#1{%
+    {\parindent \z@ \raggedright
+     \interlinepenalty \@M
+     \normalfont
+     \Large \bfseries #1\par}%
+     \nobreak
+     \vskip 5ex
+     \@afterheading}
+}{}
+\makeatother
