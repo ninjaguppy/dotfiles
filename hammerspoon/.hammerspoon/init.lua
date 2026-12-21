@@ -20,24 +20,109 @@ local DROP = os.getenv("HOME") .. "/.config/aerospace/drop-window.js"
 local THRESHOLD = 4      -- points the mouse must travel before a click becomes a drag
 local REPLAYED = 0x4C4B  -- eventSourceUserData marking clicks this file re-posts
 local TOL = 6
+local GAP = 10           -- inner gaps in aerospace.toml
 
 local types = hs.eventtap.event.types
 local props = hs.eventtap.event.properties
 
--- id -> { layout = "h_tiles"|"floating"|..., ws = "4" }
+-- id -> { layout = "h_tiles"|"floating"|..., ws = "4", visible = true }
 local function aerospaceWindows()
   local out = {}
-  local text = hs.execute(AS .. " list-windows --all --format '%{window-id}|%{window-layout}|%{workspace}'")
-  for id, layout, ws in (text or ""):gmatch("(%d+)|([^|\n]*)|([^\n]*)") do
-    out[tonumber(id)] = { layout = layout, ws = ws }
+  local text = hs.execute(AS .. " list-windows --all --format '%{window-id}|%{window-layout}|%{workspace}|%{workspace-is-visible}'")
+  for id, layout, ws, vis in (text or ""):gmatch("(%d+)|([^|\n]*)|([^|\n]*)|([^\n]*)") do
+    out[tonumber(id)] = { layout = layout, ws = ws, visible = vis == "true" }
   end
   return out
 end
 
+-- Topmost window under p that AeroSpace manages. Others (Firefox's
+-- Picture-in-Picture, which floats over everything) are not grabbed.
 local function windowAt(p)
+  local managed = aerospaceWindows()
   for _, w in ipairs(hs.window.orderedWindows()) do
-    if w:isStandard() and hs.geometry.point(p):inside(w:frame()) then return w end
+    if managed[w:id()] and hs.geometry.point(p):inside(w:frame()) then return w end
   end
+end
+
+local s = nil -- the drag in progress, from mouse down to mouse up
+
+-- Layout memory --------------------------------------------------------------
+-- After a drop, the split goes back to where it was before the dropped window
+-- arrived. Each visible workspace's tiled window frames are recorded once the
+-- layout settles, keyed by which windows are there; after a drop, the sizes
+-- last seen for the remaining windows are re-applied along the root's axis.
+-- windowLayouts[ws][key] = { [id] = frame }; global so `hs -c` can inspect it.
+windowLayouts = {}
+local quietUntil = 0 -- no recording while a drop is rearranging windows
+
+local function setKey(ids)
+  table.sort(ids)
+  return table.concat(ids, ",")
+end
+
+local function record()
+  if s or hs.timer.secondsSinceEpoch() < quietUntil then return end
+  local byWs = {}
+  for id, w in pairs(aerospaceWindows()) do
+    local hw = w.visible and w.layout ~= "floating" and hs.window.get(id)
+    if hw then
+      byWs[w.ws] = byWs[w.ws] or {}
+      byWs[w.ws][id] = hw:frame().table
+    end
+  end
+  for ws, frames in pairs(byWs) do
+    local ids = {}
+    for id in pairs(frames) do ids[#ids + 1] = id end
+    windowLayouts[ws] = windowLayouts[ws] or {}
+    windowLayouts[ws][setKey(ids)] = frames
+  end
+end
+
+local recordSoon
+recordSoon = hs.timer.delayed.new(0.7, function()
+  if s or hs.timer.secondsSinceEpoch() < quietUntil then
+    recordSoon:start() -- try again once things are quiet
+  else
+    record()
+  end
+end)
+local wf = hs.window.filter
+wf.setLogLevel("error") -- its chatter floods the console (and any `hs -c` caller)
+layoutWatcher = wf.new(true):subscribe(
+  { wf.windowCreated, wf.windowDestroyed, wf.windowMoved, wf.windowVisible, wf.windowNotVisible },
+  function() recordSoon:start() end)
+recordSoon:start()
+
+-- Re-apply the last sizes recorded for ws's tiled windows other than `dropped`.
+local function restoreSplit(ws, dropped, done)
+  local info = aerospaceWindows()
+  local ids = {}
+  for id, w in pairs(info) do
+    if w.ws == ws and w.layout ~= "floating" and id ~= dropped then ids[#ids + 1] = id end
+  end
+  local old = windowLayouts[ws] and windowLayouts[ws][setKey(ids)]
+  if not old then return done() end
+  local root = hs.execute(AS .. " list-windows --workspace " .. ws ..
+    " --format '%{workspace-root-container-layout}'"):match("%S+") or ""
+  local x = root:sub(1, 1) == "h"
+  local lo, hi = math.huge, -math.huge
+  for _, f in pairs(old) do
+    local a, b = x and f.x or f.y, x and f.x + f.w or f.y + f.h
+    lo, hi = math.min(lo, a), math.max(hi, b)
+  end
+  -- `aerospace resize` sizes include half the inner gap on each inner side.
+  local cmds = {}
+  for pass = 1, 2 do
+    for id, f in pairs(old) do
+      local a, len = x and f.x or f.y, x and f.w or f.h
+      local n = len
+      if a > lo + TOL then n = n + GAP / 2 end
+      if a + len < hi - TOL then n = n + GAP / 2 end
+      cmds[#cmds + 1] = string.format("%s resize --window-id %d %s %d 2>/dev/null",
+        AS, id, x and "width" or "height", math.floor(n + 0.5))
+    end
+  end
+  hs.task.new("/bin/sh", function() done() end, { "-c", table.concat(cmds, "; ") }):start()
 end
 
 local function cmdOnly(e)
@@ -75,7 +160,6 @@ end
 
 -- Drag state ---------------------------------------------------------------
 
-local s = nil -- the drag in progress, from mouse down to mouse up
 
 local function begin(e)
   local info = aerospaceWindows()
@@ -86,6 +170,7 @@ local function begin(e)
   s.frame = s.win:frame()
   if s.button == "left" and not s.floating then
     s.mode = "drop"
+    s.ws = me.ws
     s.targets = {}
     for wid, w in pairs(info) do
       local hw = hs.window.get(wid)
@@ -178,14 +263,28 @@ local function drag(e)
   end
 end
 
+-- Drop window `id` on `side` of window `target` (drop-window.js), then put the
+-- split back (restoreSplit). Global, so it can be run as `hs -c 'dropWindow(...)'`.
+function dropWindow(id, target, side, ws)
+  quietUntil = math.huge
+  hs.task.new("/usr/bin/osascript", function(_, out)
+    out = (out or ""):gsub("%s+$", "")
+    if out ~= "ok" then
+      hs.alert.show("drop: " .. out)
+      quietUntil = 0
+      return
+    end
+    restoreSplit(ws, id, function()
+      quietUntil = hs.timer.secondsSinceEpoch() + 0.3
+      recordSoon:start()
+    end)
+  end, { "-l", "JavaScript", DROP, tostring(id), tostring(target), side }):start()
+end
+
 local function finish()
   overlay:hide()
   if s.mode == "drop" and s.target then
-    local id, target, side = s.win:id(), s.target.id, s.side
-    hs.task.new("/usr/bin/osascript", function(_, out)
-      out = (out or ""):gsub("%s+$", "")
-      if out ~= "ok" then hs.alert.show("drop: " .. out) end
-    end, { "-l", "JavaScript", DROP, tostring(id), tostring(target), side }):start()
+    dropWindow(s.win:id(), s.target.id, s.side, s.ws)
   elseif s.mode == "resize" and not s.floating then
     sendResize(s) -- the rest of the way (also re-run when a call in flight returns)
   end
