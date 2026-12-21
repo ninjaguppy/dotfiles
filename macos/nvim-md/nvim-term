@@ -1,0 +1,72 @@
+#!/bin/bash
+# nvim-term [FILE...]: open each FILE (or an empty buffer) in nvim in a new
+# window of the default terminal, i.e. the app that opens .command scripts
+# (Finder > Get Info on a .command file > Open with > Change All).
+# NVIM_TERM_APP=<bundle id> overrides the lookup (handy for testing).
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+inner="$here/nvim-in-term"   # runs nvim, then closes its own window
+
+# Default terminal: bundle id and app path of the .command handler.
+probe="$here/probe.command"
+read -r app_id app_path < <(osascript -l JavaScript - "$probe" <<'JS'
+ObjC.import('AppKit');
+function run(argv) {
+  const ws = $.NSWorkspace.sharedWorkspace;
+  const url = ws.URLForApplicationToOpenURL($.NSURL.fileURLWithPath(argv[0]));
+  if (url.isNil()) return 'com.apple.Terminal /System/Applications/Utilities/Terminal.app';
+  return $.NSBundle.bundleWithURL(url).bundleIdentifier.js + ' ' + url.path.js;
+}
+JS
+)
+app_id=${NVIM_TERM_APP:-$app_id}
+
+open_one() {   # $1 = file, or empty for no file
+  local cmd q
+  printf -v q '%q' "$inner"; cmd=$q
+  [[ -n $1 ]] && { printf -v q '%q' "$1"; cmd+=" $q"; }
+  case $app_id in
+    com.mitchellh.ghostty)
+      osascript - "$cmd" <<'AS'
+on run argv
+  tell application "Ghostty"
+    set cfg to new surface configuration
+    set command of cfg to item 1 of argv
+    new window with configuration cfg
+    activate
+  end tell
+end run
+AS
+      ;;
+    com.apple.Terminal)
+      osascript - "exec $cmd" <<'AS'
+on run argv
+  tell application "Terminal"
+    do script (item 1 of argv)
+    activate
+  end tell
+end run
+AS
+      ;;
+    com.googlecode.iterm2)
+      osascript - "$cmd" <<'AS'
+on run argv
+  tell application "iTerm"
+    create window with default profile command (item 1 of argv)
+    activate
+  end tell
+end run
+AS
+      ;;
+    com.github.wez.wezterm)
+      "$app_path/Contents/MacOS/wezterm" start -- "$inner" ${1:+"$1"} >/dev/null 2>&1 &
+      ;;
+    *)   # unknown terminal: hand it a throwaway .command script
+      local tmp; tmp=$(mktemp -t nvim-term).command
+      printf '#!/bin/sh\nrm -f "$0"\nexec %s\n' "$cmd" > "$tmp"; chmod +x "$tmp"
+      open -b "$app_id" "$tmp"
+      ;;
+  esac
+}
+
+if (( $# == 0 )); then open_one ""; else for f; do open_one "$f"; done; fi

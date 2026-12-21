@@ -1,0 +1,14 @@
+#!/bin/zsh -l
+# Runs inside the terminal window (login zsh, so Homebrew's nvim is on PATH):
+# nvim on the file from its own folder, then close this window. Ghostty and
+# Terminal.app otherwise leave a dead window behind; iTerm2 and WezTerm close
+# by themselves.
+[[ -n $1 ]] && cd "${1:h}"
+nvim "$@"
+t=$(tty)
+case $TERM_PROGRAM in
+  ghostty)
+    osascript -e "tell application \"Ghostty\" to close (first terminal whose tty is \"$t\")" ;;
+  Apple_Terminal)
+    osascript -e "tell application \"Terminal\" to close (first window whose tty of selected tab is \"$t\")" ;;
+esac
