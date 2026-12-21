@@ -40,6 +40,8 @@ if [[ $OSTYPE == darwin* ]]; then
   export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
 
   alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+  # Park this terminal as the strip over the screen break (also Hyper+W).
+  alias brk="~/.config/aerospace/term-strip.sh"
 
   # Tell sketchybar when packages or git change.
   function brew() {

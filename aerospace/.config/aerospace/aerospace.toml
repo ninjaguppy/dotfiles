@@ -161,6 +161,10 @@ cmd-ctrl-alt-shift-t = 'exec-and-forget ~/dotfiles/scratchpad/ghostty-quick.sh'
 # Paper search popup (research.nvim): floating Neovim with :PaperSearch!
 cmd-ctrl-alt-shift-b = 'exec-and-forget ~/code/math-research-nvim/scripts/paper-popup'
 
+# Terminal strip over the screen break: Ghostty to the far right at 510 pt
+# wide, so the window beside it gets the rest. `brk` in a shell does the same.
+cmd-ctrl-alt-shift-w = 'exec-and-forget ~/.config/aerospace/term-strip.sh'
+
 # Launchers, as on crunchy-pear (SYS = cmd-ctrl there). Activity monitor runs
 # btop if it's installed, else top.
 ctrl-shift-esc = 'exec-and-forget ~/.config/aerospace/ghostty-run.sh "command -v btop >/dev/null && exec btop || exec top"'
