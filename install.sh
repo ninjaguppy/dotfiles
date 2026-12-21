@@ -17,7 +17,7 @@ BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 # Directories shared by many programs. Stow never folds these into a symlink;
 # the first path below them is the "fold point" that gets linked.
-SHARED=(.config .local .local/bin .local/share .config/systemd .config/systemd/user
+SHARED=(.config .local .local/bin .local/share .config/systemd .config/systemd/user .claude
         Library "Library/Application Support")
 
 usage() {
@@ -50,16 +50,17 @@ host_name() {
 host_packages() {
   case "$1" in
     honeycrisp)
-      echo aerospace ghostty karabiner lazygit less sioyek tridactyl wezterm zshrc
+      echo aerospace claude ghostty karabiner lazygit less sioyek tridactyl wezterm zshrc
       # Legacy, still stowed; drop once decided: alacritty sketchybar skhd
       echo alacritty sketchybar skhd
       ;;
     crunchy-pear)
-      echo ghostty hypr lazygit less sioyek tridactyl wezterm zshrc
+      echo claude ghostty hypr lazygit less sioyek tridactyl wezterm zshrc
       # Planned: tmux, systemd-user, bin
       ;;
     milkbook)
       # Minimal; not set up yet.
+      echo claude
       ;;
   esac
 }
