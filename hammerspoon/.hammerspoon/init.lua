@@ -30,6 +30,16 @@ local THRESHOLD = 4      -- points the mouse must travel before a click becomes 
 local REPLAYED = 0x4C4B  -- eventSourceUserData marking clicks this file re-posts
 local TOL = 6
 local GAP = 10           -- inner gaps in aerospace.toml
+local GLIDE = 0.18       -- seconds a dropped window glides into its slot
+
+-- dragDebug = "/path/to/file" (via `hs -c`) appends each mouse event, the drag
+-- state and the drop steps to that file. A file, not print(): console output is echoed to
+-- `hs -c` callers, which floods the console.
+dragDebug = false
+local function debugLog(line)
+  local f = io.open(dragDebug, "a")
+  if f then f:write(os.date("%H:%M:%S "), line, "\n") f:close() end
+end
 
 local types = hs.eventtap.event.types
 local props = hs.eventtap.event.properties
@@ -110,7 +120,10 @@ local function restoreSplit(ws, dropped, done)
     if w.ws == ws and w.layout ~= "floating" and id ~= dropped then ids[#ids + 1] = id end
   end
   local old = windowLayouts[ws] and windowLayouts[ws][setKey(ids)]
-  if not old then return done() end
+  if not old then
+    if dragDebug then debugLog("restoreSplit: no recorded layout for " .. setKey(ids)) end
+    return done()
+  end
   local root = hs.execute(AS .. " list-windows --workspace " .. ws ..
     " --format '%{workspace-root-container-layout}'"):match("%S+") or ""
   local x = root:sub(1, 1) == "h"
@@ -131,6 +144,7 @@ local function restoreSplit(ws, dropped, done)
         AS, id, x and "width" or "height", math.floor(n + 0.5))
     end
   end
+  if dragDebug then debugLog("restoreSplit: " .. table.concat(cmds, "; "):gsub(AS .. " ", ""):gsub(" 2>/dev/null", "")) end
   hs.task.new("/bin/sh", function() done() end, { "-c", table.concat(cmds, "; ") }):start()
 end
 
@@ -155,6 +169,16 @@ local function half(f, side)
   if side == "right" then return { x = f.x + f.w / 2, y = f.y, w = f.w / 2, h = f.h } end
   if side == "up" then return { x = f.x, y = f.y, w = f.w, h = f.h / 2 } end
   return { x = f.x, y = f.y + f.h / 2, w = f.w, h = f.h / 2 }
+end
+
+-- Where a window dropped on `side` of f will (about) end up: that half of f,
+-- less the inner gap between the two.
+local function slot(f, side)
+  local hw, hh = (f.w - GAP) / 2, (f.h - GAP) / 2
+  if side == "left" then return { x = f.x, y = f.y, w = hw, h = f.h } end
+  if side == "right" then return { x = f.x + f.w - hw, y = f.y, w = hw, h = f.h } end
+  if side == "up" then return { x = f.x, y = f.y, w = f.w, h = hh } end
+  return { x = f.x, y = f.y + f.h - hh, w = f.w, h = hh }
 end
 
 -- Nearest edge of f to p.
@@ -301,13 +325,22 @@ function dropWindow(id, target, side, ws)
       quietUntil = hs.timer.secondsSinceEpoch() + 0.3
       recordSoon:start()
     end)
-  end, { "-l", "JavaScript", DROP, tostring(id), tostring(target), side }):start()
+  end, { "-l", "JavaScript", DROP, tostring(id), tostring(target), side, dragDebug or nil }):start()
 end
 
 local function finish()
   overlay:hide()
   if s.mode == "drop" and s.target then
-    dropWindow(s.win:id(), s.target.id, s.side, s.ws)
+    -- Still floating, so AeroSpace leaves it alone: glide it into its slot
+    -- first (AeroSpace itself never animates), then drop it into the tree.
+    local win, target, side, ws = s.win, s.target, s.side, s.ws
+    if dragDebug then
+      debugLog(string.format("release: %d over %d side %s; glide %s -> %s", win:id(), target.id, side,
+        hs.inspect(win:frame().table, { newline = "", indent = "" }),
+        hs.inspect(slot(target.win:frame(), side), { newline = "", indent = "" })))
+    end
+    win:setFrame(slot(target.win:frame(), side), GLIDE)
+    hs.timer.doAfter(GLIDE + 0.02, function() dropWindow(win:id(), target.id, side, ws) end)
   elseif s.mode == "drop" then
     -- Let go over no window: back into the tiling wherever AeroSpace puts it.
     hs.task.new(AS, nil, { "layout", "--window-id", tostring(s.win:id()), "tiling" }):start()
@@ -359,14 +392,6 @@ local function onMouse(e)
   return false
 end
 
--- dragDebug = "/path/to/file" (via `hs -c`) appends each mouse event and the
--- drag state to that file. A file, not print(): console output is echoed to
--- `hs -c` callers, which floods the console.
-dragDebug = false
-local function debugLog(line)
-  local f = io.open(dragDebug, "a")
-  if f then f:write(os.date("%H:%M:%S "), line, "\n") f:close() end
-end
 local names = {}
 for k, v in pairs(types) do names[v] = k end
 mouseTap = hs.eventtap.new({

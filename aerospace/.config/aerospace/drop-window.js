@@ -7,9 +7,11 @@
 // dropping 2 on the bottom of 1 gives {1,2}{3}.
 //
 // AeroSpace has no "put window X next to window Y" command. But a floating
-// window that is tiled again lands right after the focused window, so this
-// floats the window (if it isn't already), focuses the target and tiles it,
-// then swaps or joins it onto the wanted side. A fallback walks it there with
+// window that is tiled again lands right after the most recently focused
+// window, so this floats the window (if it isn't already), focuses the target
+// then it, and runs a binding of the hidden `drop` mode in aerospace.toml that
+// tiles it and swaps or joins it onto the wanted side, as one layout pass so
+// nothing flashes in between. A fallback walks it there with
 // `move`, whose rules (AeroSpace's MoveCommand.swift) are: along the parent's
 // axis it swaps with a window sibling and enters a container sibling, going in
 // after that container's most recent child (or at index 0 of a sub-container
@@ -23,9 +25,21 @@ const AS = '/opt/homebrew/bin/aerospace';
 const GAP = 10;        // inner gaps in aerospace.toml
 const TOL = 6;         // points of slack in frame comparisons
 
-function sh(args) {
-    try { return { ok: true, out: app.doShellScript(AS + ' ' + args) }; }
-    catch (e) { return { ok: false, out: String(e) }; }
+let LOG = null; // optional 4th argument: a file to append a trace to
+function log(msg) {
+    if (!LOG) return;
+    const t = new Date().toISOString().slice(11, 23);
+    try { app.doShellScript(`printf '%s\\n' ${JSON.stringify('js ' + t + ' ' + msg).replace(/'/g, "'\\''")} >> '${LOG}'`); } catch (e) {}
+}
+
+// windowId: run with AEROSPACE_WINDOW_ID set, so a binding's commands act on it.
+function sh(args, windowId) {
+    let r;
+    const env = windowId ? `AEROSPACE_WINDOW_ID=${windowId} ` : '';
+    try { r = { ok: true, out: app.doShellScript(env + AS + ' ' + args) }; }
+    catch (e) { r = { ok: false, out: String(e) }; }
+    log(`aerospace ${args.split('|')[0].slice(0, 120)} -> ${r.ok ? 'ok' : 'FAIL ' + r.out.slice(0, 120)}`);
+    return r;
 }
 
 function windows() {
@@ -101,61 +115,69 @@ function sideCmds(D, at, side, parentAxis) {
 
 function run(argv) {
     const [D, T, side] = argv;
+    LOG = argv[3] || null;
+    log(`drop ${D} on ${side} of ${T}`);
     if (!D || !T || !opposite[side]) return 'usage: drop-window.js <dragged-id> <target-id> left|right|up|down';
     if (D === T) return 'same window';
     let info = windows();
     if (!info[D] || !info[T]) return 'unknown window';
     if (info[T].layout === 'floating') return 'target is floating';
     const ws = info[T].ws;
-    // A floating window that is tiled again goes right after the focused
+    // A floating window that is tiled again goes right after the most recent
     // window, in its container (MacWindow.swift, unbindAndGetBindingDataFor-
-    // NewTilingWindow). So: float D (Hammerspoon already has, while dragging),
-    // focus T, tile D, and D is T's neighbour in one step, with no detour.
+    // NewTilingWindow). Hammerspoon has floated D while dragging it.
     if (info[D].layout !== 'floating') {
         // Floating D can collapse T's container, so read T's layout after.
         sh(`layout --window-id ${D} floating`);
         info = windows();
     }
     const tl = info[T].layout;
-    // One shell call, no pauses: each pause shows an in-between layout.
-    const cmds = [];
-    if (info[D].ws !== ws) cmds.push(`move-node-to-workspace --window-id ${D} ${ws}`);
-    cmds.push(`focus --window-id ${T}`, `layout --window-id ${D} tiling`);
-    if (!tl.includes('accordion')) {
-        // D lands after T, along T's container.
-        cmds.push(...sideCmds(D, axisOf(tl) === 'x' ? 'right' : 'down', side, axisOf(tl)));
+    if (info[D].ws !== ws) sh(`move-node-to-workspace --window-id ${D} ${ws}`);
+    // Focus T, so tiling D puts it right after T. The placement is one
+    // [mode.drop.binding] in aerospace.toml, so AeroSpace lays out once; it
+    // acts on D through AEROSPACE_WINDOW_ID, as D must not be focused: that
+    // would make it, or (via macOS) another window of its app, the most recent.
+    const keys = { h_tiles: { left: 'a', right: 'b', up: 'c', down: 'd' },
+                   v_tiles: { left: 'e', right: 'f', up: 'g', down: 'h' } };
+    for (let i = 0; i < 5; i++) {
+        sh(`focus --window-id ${T}`);
+        if (sh("list-windows --focused --format '%{window-id}'").out.trim() === String(T)) break;
+        delay(0.03);
     }
-    cmds.push(`focus --window-id ${D}`);
-    shAll(cmds);
+    if (keys[tl]) sh(`trigger-binding ${keys[tl][side]} --mode drop`, D);
+    else sh(`layout --window-id ${D} tiling`);
     if (tl.includes('accordion')) return 'ok';
     {
         const f = settledFrames();
         info = windows();
         if (info[D].layout === 'floating') return 'could not tile the window again';
-        if (f[D] && f[T] && siblingSide(f[D], f[T], null, info[D].layout, info[T].layout) === side) return 'ok';
+        const got = f[D] && f[T] && siblingSide(f[D], f[T], null, info[D].layout, info[T].layout);
+        log(`after binding: D ${JSON.stringify(f[D])} ${info[D].layout}, T ${JSON.stringify(f[T])} ${info[T].layout}, D is ${got} of T`);
+        if (got === side) return 'ok';
+        log('not placed; falling back to the move walk');
     }
 
     // Not where expected: walk D next to T with `move` (T is focused, so
     // "most recent child" leads to it), then put it on the right side.
     sh(`focus --window-id ${T}`);
-    let last = null, at = null;
-    for (let i = 0; i < 24; i++) {
+    let at = null;
+    const seen = {};
+    for (let i = 0; i < 12; i++) {
         const f = settledFrames();
         info = windows();
         const d = f[D], t = f[T];
         if (!d || !t) return 'lost a window';
         at = siblingSide(d, t, null, info[D].layout, info[T].layout);
         if (at) break;
-        const a = axisOf(info[D].layout);
+        const key = JSON.stringify([d, t]);
+        if (seen[key]) return 'gave up: going in circles';
+        seen[key] = true;
+        // Head the way T lies: sideways if they don't overlap horizontally.
         let dir;
-        if (last && dirAxis(last) !== a) {
-            dir = last; // inside a container across our path: keep going until out
-        } else {
-            const delta = mid(t, a) - mid(d, a);
-            dir = a === 'x' ? (delta < 0 ? 'left' : 'right') : (delta < 0 ? 'up' : 'down');
-        }
+        if (hi(t, 'x') <= lo(d, 'x')) dir = 'left';
+        else if (lo(t, 'x') >= hi(d, 'x')) dir = 'right';
+        else dir = mid(t, 'y') < mid(d, 'y') ? 'up' : 'down';
         if (!sh(`move --window-id ${D} --boundaries-action fail ${dir}`).ok) return `stuck moving ${dir}`;
-        last = dir;
     }
     if (!at) return 'gave up';
 

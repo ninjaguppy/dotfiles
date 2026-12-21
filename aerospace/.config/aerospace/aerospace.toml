@@ -255,6 +255,24 @@ i = ['join-with right','mode foo', 'exec-and-forget borders active_color=0xff7f3
 
 
 
+# Never entered from the keyboard: drop-window.js (Hammerspoon's Cmd+drag) runs
+# these with `AEROSPACE_WINDOW_ID=<dragged window> aerospace trigger-binding
+# <key> --mode drop`, so they act on the dragged (floating) window, right after
+# focusing the target. Tiling it puts it just after the target in the target's
+# container; the rest moves it to the side it was dropped on. One binding is one AeroSpace session, so the layout
+# changes once, with no in-between state on screen.
+# Keys: target's container h_tiles: a b c d = left right up down;
+#       target's container v_tiles: e f g h = left right up down.
+[mode.drop.binding]
+a = ['layout tiling', 'move left']
+b = ['layout tiling']
+c = ['layout tiling', 'join-with left', 'move up']
+d = ['layout tiling', 'join-with left']
+e = ['layout tiling', 'join-with up', 'move left']
+f = ['layout tiling', 'join-with up']
+g = ['layout tiling', 'move up']
+h = ['layout tiling']
+
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
 [mode.service.binding]
