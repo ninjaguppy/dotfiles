@@ -12,3 +12,7 @@ Stowed from the `claude` package in `~/dotfiles` to `~/.claude/CLAUDE.md`. Proje
 ## Working preferences
 
 - **Accuracy over speed.** The user would rather wait for a right answer than get a fast one that needs checking or redoing. This matters most for task management (OmniFocus, scheduling, chores): the goal is to get it out of the way reliably so they can go back to their real work. When choosing a model, settings (e.g. thinking on, a larger model) or an approach, pick the more reliable option even if it is several times slower, and don't trade correctness for latency without asking. (Stated 2026-12-21.)
+- **Notifications when long work finishes** (or when the user asked to be told): send both, every time:
+  1. a macOS notification from the shell on the Mac where the session runs: `osascript -e 'display notification "<msg>" with title "Claude Code"'` (shows even while the user is at the screen), and
+  2. Claude's own push notification (PushNotification), which reaches the phone when Remote Control is on. The app skips it while the user is active in the session; that's expected, so don't retry.
+  Keep messages one line, leading with the result. (Stated 2026-12-21.)
