@@ -6,13 +6,15 @@
 // target's slot becomes a new container holding both, so with {1}{2,3},
 // dropping 2 on the bottom of 1 gives {1,2}{3}.
 //
-// AeroSpace has no "put window X next to window Y" command, so this walks the
-// window there with `move`, whose rules (AeroSpace's MoveCommand.swift) are:
-// along the parent's axis it swaps with a window sibling and enters a container
-// sibling, going in after that container's most recent child (or at index 0 of
-// a sub-container on the move's axis); across the parent's axis it leaves the
-// container. Focusing the target first makes "most recent child" lead to it.
-// Called by Hammerspoon (hammerspoon/.config/hammerspoon/init.lua) on Cmd+drag.
+// AeroSpace has no "put window X next to window Y" command. But a floating
+// window that is tiled again lands right after the focused window, so this
+// floats the window (if it isn't already), focuses the target and tiles it,
+// then swaps or joins it onto the wanted side. A fallback walks it there with
+// `move`, whose rules (AeroSpace's MoveCommand.swift) are: along the parent's
+// axis it swaps with a window sibling and enters a container sibling, going in
+// after that container's most recent child (or at index 0 of a sub-container
+// on the move's axis); across the parent's axis it leaves the container.
+// Called by Hammerspoon (hammerspoon/.hammerspoon/init.lua) on Cmd+drag.
 
 ObjC.import('CoreGraphics');
 const app = Application.currentApplication();
@@ -49,8 +51,8 @@ function frames() {
 // AeroSpace applies a layout a moment after the command returns.
 function settledFrames() {
     let prev = JSON.stringify(frames());
-    for (let i = 0; i < 12; i++) {
-        delay(0.04);
+    for (let i = 0; i < 20; i++) {
+        delay(0.02);
         const cur = JSON.stringify(frames());
         if (cur === prev) break;
         prev = cur;
@@ -79,22 +81,63 @@ function siblingSide(d, t, layout, dl, tl) {
 
 const opposite = { left: 'right', right: 'left', up: 'down', down: 'up' };
 
+function shAll(cmds) {
+    return sh(cmds.map((c) => c + ' 2>/dev/null').join(`; ${AS} `));
+}
+
+// Commands that take D, T's direct neighbour on side `at` in T's container
+// (whose axis is parentAxis), to side `side` of T.
+function sideCmds(D, at, side, parentAxis) {
+    if (dirAxis(side) === parentAxis) {
+        return at === side ? [] : [`move --window-id ${D} ${opposite[at]}`]; // swap past T
+    }
+    // join-with puts D first when it joins rightwards/downwards, else last.
+    const cmds = [`join-with --window-id ${D} ${opposite[at]}`];
+    const dFirst = at === 'left' || at === 'up';
+    const wantFirst = side === 'left' || side === 'up';
+    if (dFirst !== wantFirst) cmds.push(`move --window-id ${D} ${side}`);
+    return cmds;
+}
+
 function run(argv) {
     const [D, T, side] = argv;
     if (!D || !T || !opposite[side]) return 'usage: drop-window.js <dragged-id> <target-id> left|right|up|down';
     if (D === T) return 'same window';
     let info = windows();
     if (!info[D] || !info[T]) return 'unknown window';
-    if (info[D].layout === 'floating' || info[T].layout === 'floating') return 'floating windows are not dropped into the tree';
-    if (info[T].layout.includes('accordion')) return 'target is in an accordion; not supported';
+    if (info[T].layout === 'floating') return 'target is floating';
     const ws = info[T].ws;
+    // A floating window that is tiled again goes right after the focused
+    // window, in its container (MacWindow.swift, unbindAndGetBindingDataFor-
+    // NewTilingWindow). So: float D (Hammerspoon already has, while dragging),
+    // focus T, tile D, and D is T's neighbour in one step, with no detour.
+    if (info[D].layout !== 'floating') {
+        // Floating D can collapse T's container, so read T's layout after.
+        sh(`layout --window-id ${D} floating`);
+        info = windows();
+    }
+    const tl = info[T].layout;
+    // One shell call, no pauses: each pause shows an in-between layout.
+    const cmds = [];
+    if (info[D].ws !== ws) cmds.push(`move-node-to-workspace --window-id ${D} ${ws}`);
+    cmds.push(`focus --window-id ${T}`, `layout --window-id ${D} tiling`);
+    if (!tl.includes('accordion')) {
+        // D lands after T, along T's container.
+        cmds.push(...sideCmds(D, axisOf(tl) === 'x' ? 'right' : 'down', side, axisOf(tl)));
+    }
+    cmds.push(`focus --window-id ${D}`);
+    shAll(cmds);
+    if (tl.includes('accordion')) return 'ok';
+    {
+        const f = settledFrames();
+        info = windows();
+        if (info[D].layout === 'floating') return 'could not tile the window again';
+        if (f[D] && f[T] && siblingSide(f[D], f[T], null, info[D].layout, info[T].layout) === side) return 'ok';
+    }
 
-    // Take D out and put it back: it lands at the end of the root container,
-    // whose path down to T is all "most recent child" once T is focused.
-    sh(`move-node-to-workspace --window-id ${D} zdrop`);
+    // Not where expected: walk D next to T with `move` (T is focused, so
+    // "most recent child" leads to it), then put it on the right side.
     sh(`focus --window-id ${T}`);
-    sh(`move-node-to-workspace --window-id ${D} ${ws}`);
-
     let last = null, at = null;
     for (let i = 0; i < 24; i++) {
         const f = settledFrames();
@@ -116,17 +159,6 @@ function run(argv) {
     }
     if (!at) return 'gave up';
 
-    // D is T's direct neighbour, on side `at`, in T's container.
-    const parentAxis = axisOf(info[T].layout);
-    if (dirAxis(side) === parentAxis) {
-        if (at !== side) sh(`move --window-id ${D} ${opposite[at]}`);  // swap past T
-    } else {
-        // join-with puts D first when it joins rightwards/downwards, else last.
-        sh(`join-with --window-id ${D} ${opposite[at]}`);
-        const dFirst = at === 'left' || at === 'up';
-        const wantFirst = side === 'left' || side === 'up';
-        if (dFirst !== wantFirst) sh(`move --window-id ${D} ${side}`);
-    }
-    sh(`focus --window-id ${D}`);
+    shAll([...sideCmds(D, at, side, axisOf(info[T].layout)), `focus --window-id ${D}`]);
     return 'ok';
 }

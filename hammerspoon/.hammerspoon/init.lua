@@ -2,9 +2,10 @@
 -- Only job so far: Cmd + mouse on windows, as SUPER + mouse in Hyprland
 -- (hypr/.config/hypr/config/binds.lua on crunchy-pear), working with AeroSpace:
 --
---   Cmd + left drag   tiled window: drop it on another window; it goes on the
---                     edge of that window nearest the cursor (preview shown),
---                     splitting it across if needed (aerospace/drop-window.js).
+--   Cmd + left drag   tiled window: picks it up (floating, under the cursor);
+--                     let go over another window and it goes on that window's
+--                     edge nearest the cursor (preview shown), splitting it
+--                     across if needed (aerospace/drop-window.js).
 --                     Floating window: moves it.
 --   Cmd + right drag  resizes (tiled: through `aerospace resize`; floating:
 --                     from the nearest corner).
@@ -12,6 +13,14 @@
 
 require("hs.ipc") -- lets the `hs` CLI talk to this instance
 hs.autoLaunch(true)
+
+-- Load extensions now: Hammerspoon loads them on first use and print()s a line
+-- when it does, and a print inside the mouse handler can fail (it goes to any
+-- `hs` CLI that has connected) and abort the drag.
+for _, m in ipairs({ "hs.alert", "hs.canvas", "hs.eventtap", "hs.geometry", "hs.inspect",
+  "hs.mouse", "hs.screen", "hs.task", "hs.timer", "hs.window", "hs.window.filter" }) do
+  require(m)
+end
 
 hs.window.animationDuration = 0
 
@@ -169,15 +178,22 @@ local function begin(e)
   s.floating = not me or me.layout == "floating"
   s.frame = s.win:frame()
   if s.button == "left" and not s.floating then
+    -- Pick the window up: float it under the cursor, holding it where it was
+    -- grabbed; the other tiles close the gap. It goes back in on release.
     s.mode = "drop"
     s.ws = me.ws
+    local f, p = s.frame, s.start
+    s.grabX, s.grabY = (p.x - f.x) / f.w, (p.y - f.y) / f.h
+    hs.execute(AS .. " layout --window-id " .. id .. " floating")
+    s.win:focus()
+    s.frame = s.win:frame()
     s.targets = {}
     for wid, w in pairs(info) do
-      local hw = hs.window.get(wid)
-      if wid ~= id and w.ws == me.ws and w.layout ~= "floating" and hw then
-        s.targets[#s.targets + 1] = { id = wid, frame = hw:frame() }
+      if wid ~= id and w.ws == me.ws and w.layout ~= "floating" and hs.window.get(wid) then
+        s.targets[#s.targets + 1] = { id = wid, win = hs.window.get(wid) }
       end
     end
+    s.refreshed = 0
   elseif s.button == "left" then
     s.mode = "move"
   else
@@ -234,7 +250,7 @@ local function sendResize(st)
 end
 
 local function drag(e)
-  local p = hs.mouse.absolutePosition()
+  local p = e:location()
   s.dx, s.dy = p.x - s.start.x, p.y - s.start.y
   if not s.started then
     if math.abs(s.dx) < THRESHOLD and math.abs(s.dy) < THRESHOLD then return end
@@ -243,6 +259,13 @@ local function drag(e)
   if s.mode == "move" then
     s.win:setTopLeft({ x = s.frame.x + s.dx, y = s.frame.y + s.dy })
   elseif s.mode == "drop" then
+    s.win:setTopLeft({ x = p.x - s.grabX * s.frame.w, y = p.y - s.grabY * s.frame.h })
+    -- The tiles re-lay out once the window floats; re-read where they are.
+    local now = hs.timer.secondsSinceEpoch()
+    if now - s.refreshed > 0.1 then
+      s.refreshed = now
+      for _, t in ipairs(s.targets) do t.frame = t.win:frame() end
+    end
     s.target, s.side = nil, nil
     for _, t in ipairs(s.targets) do
       if hs.geometry.point(p):inside(t.frame) then s.target, s.side = t, sideOf(t.frame, p) break end
@@ -285,6 +308,9 @@ local function finish()
   overlay:hide()
   if s.mode == "drop" and s.target then
     dropWindow(s.win:id(), s.target.id, s.side, s.ws)
+  elseif s.mode == "drop" then
+    -- Let go over no window: back into the tiling wherever AeroSpace puts it.
+    hs.task.new(AS, nil, { "layout", "--window-id", tostring(s.win:id()), "tiling" }):start()
   elseif s.mode == "resize" and not s.floating then
     sendResize(s) -- the rest of the way (also re-run when a call in flight returns)
   end
@@ -296,16 +322,13 @@ local downTypes = { [types.leftMouseDown] = "left", [types.rightMouseDown] = "ri
 local dragTypes = { [types.leftMouseDragged] = true, [types.rightMouseDragged] = true }
 local upTypes = { [types.leftMouseUp] = "left", [types.rightMouseUp] = "right" }
 
-mouseTap = hs.eventtap.new({
-  types.leftMouseDown, types.leftMouseDragged, types.leftMouseUp,
-  types.rightMouseDown, types.rightMouseDragged, types.rightMouseUp,
-}, function(e)
+local function onMouse(e)
   if e:getProperty(props.eventSourceUserData) == REPLAYED then return false end
   local t = e:getType()
 
   if downTypes[t] then
     if s or not cmdOnly(e) then return false end
-    local p = hs.mouse.absolutePosition()
+    local p = e:location()
     local win = windowAt(p)
     if not win then return false end
     s = { button = downTypes[t], win = win, start = p, down = e:copy(), started = false, dx = 0, dy = 0 }
@@ -316,7 +339,10 @@ mouseTap = hs.eventtap.new({
 
   if dragTypes[t] then
     drag(e)
-    return true
+    -- Pass it on as a plain move: a swallowed drag event leaves the pointer
+    -- where it was, and the app under it never saw the mouse go down.
+    e:setType(types.mouseMoved)
+    return false
   end
 
   if upTypes[t] and upTypes[t] == s.button then
@@ -331,6 +357,38 @@ mouseTap = hs.eventtap.new({
     return true
   end
   return false
+end
+
+-- dragDebug = "/path/to/file" (via `hs -c`) appends each mouse event and the
+-- drag state to that file. A file, not print(): console output is echoed to
+-- `hs -c` callers, which floods the console.
+dragDebug = false
+local function debugLog(line)
+  local f = io.open(dragDebug, "a")
+  if f then f:write(os.date("%H:%M:%S "), line, "\n") f:close() end
+end
+local names = {}
+for k, v in pairs(types) do names[v] = k end
+mouseTap = hs.eventtap.new({
+  types.leftMouseDown, types.leftMouseDragged, types.leftMouseUp,
+  types.rightMouseDown, types.rightMouseDragged, types.rightMouseUp,
+}, function(e)
+  local ok, res = pcall(onMouse, e)
+  if not ok then
+    if dragDebug then debugLog("ERROR " .. tostring(res)) end
+    print("mouseTap error: " .. tostring(res))
+    s = nil
+    overlay:hide()
+    return false
+  end
+  if dragDebug then
+    local f = e:getFlags()
+    debugLog(string.format("%s cmd=%s alt=%s ctrl=%s shift=%s fn=%s -> %s | s=%s mode=%s started=%s target=%s",
+      names[e:getType()] or e:getType(), tostring(f.cmd), tostring(f.alt), tostring(f.ctrl), tostring(f.shift),
+      tostring(f.fn), tostring(res), s and s.button or "-", s and tostring(s.mode) or "-",
+      s and tostring(s.started) or "-", s and s.target and tostring(s.target.id) or "-"))
+  end
+  return res
 end)
 mouseTap:start()
 
