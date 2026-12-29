@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!-- Hotkeys & command palette (Hyper+/). palette.lua shows this in a
+     borderless web view and calls setData() with `palette.py panel` output;
+     the page posts {run: arg} / {close: true} back through
+     webkit.messageHandlers.palette. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: rgb(22, 22, 27);
+    --card: rgba(255, 255, 255, 0.035);
+    --line: rgba(255, 255, 255, 0.07);
+    --text: #e6e6eb;
+    --dim: #8b8b96;
+    --faint: #5d5d68;
+    --accent: #b39cff;
+    --accent-bg: rgba(179, 156, 255, 0.14);
+    --key-bg: rgba(255, 255, 255, 0.07);
+    --key-line: rgba(255, 255, 255, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: transparent; overflow: hidden; }
+  body {
+    font: 13px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    cursor: default;
+  }
+  #panel {
+    position: absolute; inset: 0;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 20px 26px 6px;
+  }
+  header h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.2px; }
+  header .hint { color: var(--faint); font-size: 11.5px; }
+
+  /* ---- cards (the sketch's grid) ---- */
+  #grid {
+    flex: 1; overflow-y: auto;
+    padding: 12px 26px 2px;
+  }
+  /* columns inside the scroller: a fixed-height column box spills sideways */
+  #cols { column-width: 300px; column-gap: 16px; }
+  #grid::-webkit-scrollbar { width: 0; }
+  .card {
+    break-inside: avoid;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 12px 8px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.9px; color: var(--accent);
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 0 4px 8px;
+  }
+  .card h2 .sub { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--faint); font-size: 11px; }
+  .row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 4px 4px; border-radius: 7px;
+  }
+  .row.run:hover { background: var(--accent-bg); cursor: pointer; }
+  .keys { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 3px; max-width: 62%; }
+  .desc { flex: 1; color: var(--text); padding-top: 1px; }
+  .desc .tag { color: var(--faint); font-size: 11px; margin-left: 4px; }
+  .desc .detail { display: block; color: var(--dim); font-size: 11px; margin-top: 2px; }
+  kbd {
+    font: 500 11.5px/1 "SF Mono", ui-monospace, monospace;
+    min-width: 19px; text-align: center;
+    padding: 4px 5px;
+    background: var(--key-bg);
+    border: 1px solid var(--key-line);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    color: var(--text);
+  }
+  kbd.mod { color: var(--dim); }
+  kbd.run:hover { border-color: var(--accent); color: var(--accent); cursor: pointer; }
+
+  /* ---- results (when the search bar has text) ---- */
+  #results { flex: 1; overflow-y: auto; padding: 10px 18px; display: none; }
+  #results::-webkit-scrollbar { width: 0; }
+  .res {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 12px; border-radius: 9px;
+  }
+  .res .t { flex: 1; font-size: 14px; }
+  .res .w { color: var(--faint); font-size: 11.5px; }
+  .res .k { font: 500 12px "SF Mono", ui-monospace, monospace; color: var(--dim); }
+  .res.ref .t { color: var(--dim); }
+  .res.sel { background: var(--accent-bg); }
+  .res.sel .k { color: var(--accent); }
+  .empty { color: var(--faint); padding: 30px; text-align: center; }
+
+  /* ---- command palette bar (bottom of the sketch) ---- */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 12px 18px;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  footer .prompt { color: var(--accent); font: 600 15px "SF Mono", ui-monospace, monospace; }
+  #q {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font: 15px -apple-system, sans-serif;
+    caret-color: var(--accent);
+  }
+  #q::placeholder { color: var(--faint); }
+  footer .help { color: var(--faint); font-size: 11px; white-space: nowrap; }
+  footer .help b { color: var(--dim); font-weight: 500; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <header>
+    <h1>Hotkeys</h1>
+    <span class="hint">click a key or a row to run it</span>
+  </header>
+  <div id="grid"><div id="cols"></div></div>
+  <div id="results"></div>
+  <footer>
+    <span class="prompt">›</span>
+    <input id="q" placeholder="Search commands…" autocomplete="off" spellcheck="false">
+    <span class="help"><b>↩</b> run &nbsp; <b>⌘↩</b> edit config &nbsp; <b>esc</b> close</span>
+  </footer>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const post = (m) => window.webkit.messageHandlers.palette.postMessage(m);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let DATA = { cards: [], commands: [] }, hits = [], sel = 0;
+
+function kbd(text, cls, arg) {
+  return `<kbd class="${cls}${arg ? " run" : ""}"${arg ? ` data-arg="${esc(arg)}"` : ""}>${esc(text)}</kbd>`;
+}
+
+function renderGrid() {
+  $("#cols").innerHTML = DATA.cards.map((c) => `
+    <section class="card">
+      <h2>${esc(c.title)}${c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ""}</h2>
+      ${c.rows.map((r) => {
+        const one = r.keys.length === 1 && r.arg;
+        const keys = (r.mods ? kbd(r.mods, "mod") : "") +
+          r.keys.map((k) => k.k ? kbd(k.k, "", r.keys.length > 1 ? k.arg : null) : "").join("");
+        return `<div class="row${one ? " run" : ""}"${one ? ` data-arg="${esc(r.arg)}"` : ""}>
+          <div class="keys">${keys}</div>
+          <div class="desc">${esc(r.desc)}${r.tag ? `<span class="tag">${esc(r.tag)}</span>` : ""}
+            ${r.detail ? `<span class="detail">${esc(r.detail)}</span>` : ""}</div>
+        </div>`;
+      }).join("")}
+    </section>`).join("");
+}
+
+// Subsequence match: every query word must appear in order; earlier, tighter
+// and title matches score higher.
+function score(q, c) {
+  const title = c.title.toLowerCase(), hay = (c.title + " " + c.key + " " + c.match).toLowerCase();
+  let total = 0;
+  for (const w of q.toLowerCase().split(/\s+/).filter(Boolean)) {
+    const i = title.indexOf(w);
+    if (i >= 0) { total += 100 - i + (i === 0 || title[i - 1] === " " ? 30 : 0); continue; }
+    if (hay.includes(w)) { total += 40; continue; }
+    let pos = -1, gaps = 0;
+    for (const ch of w) { const n = title.indexOf(ch, pos + 1); if (n < 0) return 0; gaps += n - pos - 1; pos = n; }
+    if (gaps > 2 * w.length) return 0;   // letters scattered across a long title: not a match
+    total += Math.max(1, 30 - gaps);
+  }
+  return total + (c.arg ? 5 : 0);
+}
+
+function renderResults() {
+  const q = $("#q").value.trim();
+  const searching = q.length > 0;
+  $("#grid").style.display = searching ? "none" : "";
+  $("#results").style.display = searching ? "block" : "none";
+  if (!searching) return;
+  hits = DATA.commands.map((c) => [score(q, c), c]).filter((x) => x[0] > 0)
+    .sort((a, b) => b[0] - a[0]).slice(0, 40).map((x) => x[1]);
+  sel = Math.min(sel, Math.max(0, hits.length - 1));
+  $("#results").innerHTML = hits.length ? hits.map((c, i) => `
+    <div class="res${i === sel ? " sel" : ""}${c.arg ? "" : " ref"}" data-i="${i}">
+      <span class="t">${esc(c.title)}</span>
+      <span class="w">${esc(c.where)}</span>
+      ${c.key ? `<span class="k">${esc(c.key)}</span>` : ""}
+    </div>`).join("") : `<div class="empty">No matches</div>`;
+  const el = document.querySelector(".res.sel");
+  if (el) el.scrollIntoView({ block: "nearest" });
+}
+
+function run(arg) { if (arg) post({ run: arg }); }
+
+document.addEventListener("click", (e) => {
+  const k = e.target.closest("kbd.run, .row.run");
+  if (k) { e.stopPropagation(); return run(k.dataset.arg); }
+  const r = e.target.closest(".res");
+  if (r) return run(hits[+r.dataset.i]?.arg);
+  $("#q").focus();
+});
+
+document.addEventListener("keydown", (e) => {
+  const searching = $("#q").value.trim().length > 0;
+  const down = e.key === "ArrowDown" || (e.ctrlKey && e.key === "n");
+  const up = e.key === "ArrowUp" || (e.ctrlKey && (e.key === "p" || e.key === "e"));
+  if (e.key === "Escape") {
+    e.preventDefault();
+    if ($("#q").value) { $("#q").value = ""; sel = 0; renderResults(); } else post({ close: true });
+  } else if (searching && (down || up)) {
+    e.preventDefault();
+    sel = Math.max(0, Math.min(hits.length - 1, sel + (down ? 1 : -1)));
+    renderResults();
+  } else if (e.key === "Enter" && searching) {
+    e.preventDefault();
+    const c = hits[sel];
+    if (c) run(e.metaKey ? c.edit : c.arg);
+  }
+});
+$("#q").addEventListener("input", () => { sel = 0; renderResults(); });
+
+// Called by palette.lua.
+function setData(d) { DATA = d; renderGrid(); renderResults(); }
+function reset() { $("#q").value = ""; sel = 0; renderResults(); $("#grid").scrollTop = 0; $("#q").focus(); }
+</script>
+</body>
+</html>

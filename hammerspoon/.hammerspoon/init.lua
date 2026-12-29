@@ -1,5 +1,6 @@
 -- Hammerspoon on honeycrisp. Stowed from ~/dotfiles/hammerspoon.
--- Only job so far: Cmd + mouse on windows, as SUPER + mouse in Hyprland
+-- Hyper+/ opens the hotkeys & command palette (palette.lua). Main job:
+-- Cmd + mouse on windows, as SUPER + mouse in Hyprland
 -- (hypr/.config/hypr/config/binds.lua on crunchy-pear), working with AeroSpace:
 --
 --   Cmd + left drag   tiled window: picks it up (floating, under the cursor);
@@ -18,9 +19,13 @@ hs.autoLaunch(true)
 -- when it does, and a print inside the mouse handler can fail (it goes to any
 -- `hs` CLI that has connected) and abort the drag.
 for _, m in ipairs({ "hs.alert", "hs.canvas", "hs.eventtap", "hs.geometry", "hs.inspect",
-  "hs.mouse", "hs.screen", "hs.task", "hs.timer", "hs.window", "hs.window.filter" }) do
+  "hs.mouse", "hs.screen", "hs.task", "hs.timer", "hs.window", "hs.window.filter",
+  "hs.hotkey", "hs.webview", "hs.webview.usercontent", "hs.drawing" }) do
   require(m)
 end
+
+-- Hyper+/ : hotkeys & command palette (palette.lua, palette.html)
+palette = require("palette")
 
 hs.window.animationDuration = 0
 

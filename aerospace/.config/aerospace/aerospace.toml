@@ -155,6 +155,7 @@ alt-shift-o = 'move-node-to-workspace O'
 alt-shift-t = 'move-node-to-workspace T'
 
 # Scratchpad keybindings
+
 # Ghostty's quick terminal: floating, centred, separate from normal Ghostty windows
 cmd-ctrl-alt-shift-t = 'exec-and-forget ~/dotfiles/scratchpad/ghostty-quick.sh'
 
@@ -165,8 +166,11 @@ cmd-ctrl-alt-shift-b = 'exec-and-forget ~/code/math-research-nvim/scripts/paper-
 # wide, so the window beside it gets the rest. `brk` in a shell does the same.
 cmd-ctrl-alt-shift-w = 'exec-and-forget ~/.config/aerospace/term-strip.sh'
 
-# Launchers, as on crunchy-pear (SYS = cmd-ctrl there). Activity monitor runs
-# btop if it's installed, else top.
+# Hyper+/ (hotkeys & command palette) is bound in Hammerspoon (palette.lua).
+
+# Launchers, as on crunchy-pear (SYS = cmd-ctrl there).
+
+# Activity monitor: btop if it's installed, else top.
 ctrl-shift-esc = 'exec-and-forget ~/.config/aerospace/ghostty-run.sh "command -v btop >/dev/null && exec btop || exec top"'
 cmd-ctrl-a = 'exec-and-forget ~/.config/aerospace/ghostty-run.sh "command -v btop >/dev/null && exec btop || exec top"'
 cmd-ctrl-b = 'exec-and-forget open -a Firefox'
