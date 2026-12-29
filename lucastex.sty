@@ -35,9 +35,11 @@
 \RequirePackage{marginnote}
 
 %% Figures %%
-\newcommand{\incfig}[1]{%
-\def\svgwidth{0.5\columnwidth}
-\import{./img/}{#1.pdf_tex}
+% \incfig{name} or \incfig[0.8]{name} (a fraction of the column, default 0.5):
+% img/name.pdf_tex, Inkscape's PDF+LaTeX export. research.nvim's :Figure makes and edits them.
+\newcommand{\incfig}[2][0.5]{%
+\def\svgwidth{#1\columnwidth}
+\import{./img/}{#2.pdf_tex}
 }
 \newcommand\restr[2]{{% we make the whole thing an ordinary symbol
   \left.\kern-\nulldelimiterspace % automatically resize the bar with \right
