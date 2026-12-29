@@ -203,6 +203,21 @@
 \DeclareDocumentCommand\todo{O{}m}{\researchtodo@make{}{#1}{#2}}
 \DeclareDocumentCommand\done{O{}m}{\researchtodo@make{color=gray!15,bordercolor=gray!40,textcolor=gray}%
   {#1}{\textit{done:}~#2}}
+% \paperref[text]{KEY}{PAGE}: Castel's \pdfref. Prints "text, p. PAGE" linked to that page of
+% the paper (research:pdf:KEY#p=PAGE, opened in sioyek); text defaults to the citekey, and an
+% empty PAGE links the paper itself (cite:KEY). sioyek's Alt+F copies one for the page you're
+% reading (research.nvim's scripts/research-link --tex). Same code in the notes' preamble.tex.
+% Not a citation: use \cite as well if the paper should be in the bibliography.
+\DeclareDocumentCommand\paperref{omm}{%
+  \IfNoValueTF{#1}{\def\researchref@text{\texttt{\detokenize{#2}}}}{\def\researchref@text{#1}}%
+  \if\relax\detokenize{#3}\relax
+    \def\researchref@url{research:cite:#2}\let\researchref@page\@empty
+  \else
+    \def\researchref@url{research:pdf:#2\#p=#3}\def\researchref@page{, p.~#3}%
+  \fi
+  \ifdefined\href
+    \expandafter\href\expandafter{\researchref@url}{\researchref@text\researchref@page\,$\nearrow$}%
+  \else\researchref@text\researchref@page\fi}
 \makeatother
 
 %% Cross-linking %%
