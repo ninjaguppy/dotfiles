@@ -35,12 +35,6 @@
 \RequirePackage{marginnote}
 
 %% Figures %%
-% \incfig{name} or \incfig[0.8]{name} (a fraction of the column, default 0.5):
-% img/name.pdf_tex, Inkscape's PDF+LaTeX export. research.nvim's :Figure makes and edits them.
-\newcommand{\incfig}[2][0.5]{%
-\def\svgwidth{#1\columnwidth}
-\import{./img/}{#2.pdf_tex}
-}
 \newcommand\restr[2]{{% we make the whole thing an ordinary symbol
   \left.\kern-\nulldelimiterspace % automatically resize the bar with \right
   #1 % the function
@@ -180,45 +174,22 @@
 \newcommand{\green}{\color{green}}
 \newcommand{\purple}{\color{purple}}
 \newcommand{\rmargin}[2][0cm]{\marginnote{\textcolor{red}{#2}}[#1]}
-% \todo{...} on a line of its own, \todo[noinline]{...} in the margin.
-% \usepackage[disable]{todonotes} before this package hides them all.
-% \todo[link={...}]{...}: a research.nvim link (src:...  pdf:KEY\#p=3  cite:KEY, with # and %
-% written \# and \%); the todo text then links to research:<link>, which research.nvim opens.
-% \done{...}: a todo finished in OmniFocus (nvim-omnifocus rewrites \todo to \done).
-% Same code in the notes' preamble.tex.
-\RequirePackage{xkeyval}
-\RequirePackage{todonotes}
-\makeatletter
-\define@key{researchtodo}{link}{\def\researchtodo@link{#1}}
-\let\researchtodo@note\todo
-\newcommand\researchtodo@make[3]{%
-  \let\researchtodo@link\@empty
-  \setkeys*{researchtodo}{#2}%
-  \edef\researchtodo@opts{inline,#1,\unexpanded\expandafter{\XKV@rm}}%
-  \expandafter\researchtodo@note\expandafter[\researchtodo@opts]{%
-    \ifx\researchtodo@link\@empty #3\else
-      \ifdefined\href\href{research:\researchtodo@link}{#3\,$\nearrow$}\else#3\fi
-    \fi}%
-}
-\DeclareDocumentCommand\todo{O{}m}{\researchtodo@make{}{#1}{#2}}
-\DeclareDocumentCommand\done{O{}m}{\researchtodo@make{color=gray!15,bordercolor=gray!40,textcolor=gray}%
-  {#1}{\textit{done:}~#2}}
-% \paperref[text]{KEY}{PAGE}: Castel's \pdfref. Prints "text, p. PAGE" linked to that page of
-% the paper (research:pdf:KEY#p=PAGE, opened in sioyek); text defaults to the citekey, and an
-% empty PAGE links the paper itself (cite:KEY). sioyek's Alt+F copies one for the page you're
-% reading (research.nvim's scripts/research-link --tex). Same code in the notes' preamble.tex.
-% Not a citation: use \cite as well if the paper should be in the bibliography.
-\DeclareDocumentCommand\paperref{omm}{%
-  \IfNoValueTF{#1}{\def\researchref@text{\texttt{\detokenize{#2}}}}{\def\researchref@text{#1}}%
-  \if\relax\detokenize{#3}\relax
-    \def\researchref@url{research:cite:#2}\let\researchref@page\@empty
-  \else
-    \def\researchref@url{research:pdf:#2\#p=#3}\def\researchref@page{, p.~#3}%
-  \fi
-  \ifdefined\href
-    \expandafter\href\expandafter{\researchref@url}{\researchref@text\researchref@page\,$\nearrow$}%
-  \else\researchref@text\researchref@page\fi}
-\makeatother
+% research.nvim: \todo{...} on a line of its own (\todo[noinline]{...} in the margin),
+% \todo[link={...}]{...} linked to research:<link>, \done{...} (a task finished in OmniFocus),
+% \paperref[text]{KEY}{PAGE} (sioyek Alt+F), \incfig[width]{name} (img/name.pdf_tex, made by
+% :Figure; default half the column). From researchnvim.sty (research.nvim's latex/, linked into
+% TEXMFHOME by its scripts/install-tex). For drafts others read, before loading this package:
+% \PassOptionsToPackage{final}{researchnvim} (todos gone, \paperref -> \cite[p.~N]{KEY}) or
+% {shared} (no research: links, margin todos). Without researchnvim.sty: plain fallbacks.
+\IfFileExists{researchnvim.sty}{\RequirePackage{researchnvim}}{%
+  \PackageWarningNoLine{lucastex}{researchnvim.sty not found (run research.nvim's
+    scripts/install-tex): plain \string\todo, \string\paperref\space and \string\incfig}%
+  \RequirePackage{todonotes}%
+  \csname define@key\endcsname{todonotes}{link}{}% accept link={...}, no link%
+  \providecommand\done[2][]{}%
+  \DeclareDocumentCommand\paperref{omm}{\IfNoValueTF{##1}{\texttt{\detokenize{##2}}}{##1}%
+    \if\relax\detokenize{##3}\relax\else, p.~##3\fi}%
+  \providecommand\incfig[2][0.5]{\def\svgwidth{##1\columnwidth}\import{./img/}{##2.pdf_tex}}}
 
 %% Cross-linking %%
 \RequirePackage[bookmarksopen=true,bookmarksopenlevel=5]{hyperref}
