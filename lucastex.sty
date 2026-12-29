@@ -178,11 +178,30 @@
 \newcommand{\green}{\color{green}}
 \newcommand{\purple}{\color{purple}}
 \newcommand{\rmargin}[2][0cm]{\marginnote{\textcolor{red}{#2}}[#1]}
-% \todo{...} in the margin, \todo[inline]{...} in the text.
+% \todo{...} on a line of its own, \todo[noinline]{...} in the margin.
 % \usepackage[disable]{todonotes} before this package hides them all.
-\RequirePackage{todonotes}
+% \todo[link={...}]{...}: a research.nvim link (src:...  pdf:KEY\#p=3  cite:KEY, with # and %
+% written \# and \%); the todo text then links to research:<link>, which research.nvim opens.
 % \done{...}: a todo finished in OmniFocus (nvim-omnifocus rewrites \todo to \done).
-\providecommand{\done}[2][]{\todo[color=gray!15,bordercolor=gray!40,textcolor=gray,#1]{\textit{done:}~#2}}
+% Same code in the notes' preamble.tex.
+\RequirePackage{xkeyval}
+\RequirePackage{todonotes}
+\makeatletter
+\define@key{researchtodo}{link}{\def\researchtodo@link{#1}}
+\let\researchtodo@note\todo
+\newcommand\researchtodo@make[3]{%
+  \let\researchtodo@link\@empty
+  \setkeys*{researchtodo}{#2}%
+  \edef\researchtodo@opts{inline,#1,\unexpanded\expandafter{\XKV@rm}}%
+  \expandafter\researchtodo@note\expandafter[\researchtodo@opts]{%
+    \ifx\researchtodo@link\@empty #3\else
+      \ifdefined\href\href{research:\researchtodo@link}{#3\,$\nearrow$}\else#3\fi
+    \fi}%
+}
+\DeclareDocumentCommand\todo{O{}m}{\researchtodo@make{}{#1}{#2}}
+\DeclareDocumentCommand\done{O{}m}{\researchtodo@make{color=gray!15,bordercolor=gray!40,textcolor=gray}%
+  {#1}{\textit{done:}~#2}}
+\makeatother
 
 %% Cross-linking %%
 \RequirePackage[bookmarksopen=true,bookmarksopenlevel=5]{hyperref}
