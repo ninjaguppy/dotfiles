@@ -129,3 +129,6 @@ hl.layer_rule({
 
 -- Tridactyl's external editor (Ctrl+I in a Firefox text box): float it over the page.
 hl.window_rule({ match = { class = "^(tridactyl\\.editor)$" }, float = true, center = true, size = { "monitor_w*0.55", "monitor_h*0.55" } })
+
+-- research.nvim's Inkscape label editor (Inkscape: t): a small Neovim over the drawing.
+hl.window_rule({ match = { class = "^(research\\.inkscape)$" }, float = true, center = true })
