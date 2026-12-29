@@ -181,6 +181,8 @@
 % \todo{...} in the margin, \todo[inline]{...} in the text.
 % \usepackage[disable]{todonotes} before this package hides them all.
 \RequirePackage{todonotes}
+% \done{...}: a todo finished in OmniFocus (nvim-omnifocus rewrites \todo to \done).
+\providecommand{\done}[2][]{\todo[color=gray!15,bordercolor=gray!40,textcolor=gray,#1]{\textit{done:}~#2}}
 
 %% Cross-linking %%
 \RequirePackage[bookmarksopen=true,bookmarksopenlevel=5]{hyperref}
