@@ -322,3 +322,8 @@ run = 'move-node-to-workspace T'
 [[on-window-detected]]
 if.window-title-regex-substring = 'research-popup'
 run = 'layout floating'
+
+# nvim-omnifocus links popup (~/code/nvim-omnifocus/scripts/links-popup) floats
+[[on-window-detected]]
+if.window-title-regex-substring = 'omnifocus-links'
+run = 'layout floating'
